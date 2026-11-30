@@ -6,8 +6,9 @@
   --deck-muted: rgba(245, 245, 240, 0.55);
   --deck-sage: #69966b;
   --deck-line: rgba(245, 245, 240, 0.22);
-  --deck-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --deck-sans: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --deck-mono: "DM Sans", Inter, system-ui, sans-serif;
+  --deck-sans: Inter, system-ui, sans-serif;
+  --deck-tagline: "DM Sans", system-ui, sans-serif;
   --deck-gutter: clamp(1rem, 3.5vw, 2.5rem);
   --deck-safe-top: max(0.75rem, env(safe-area-inset-top));
   --deck-safe-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -133,14 +134,12 @@ img {
 }
 
 .slide--cover .slide__logo {
-  width: min(118%, 42rem);
-  max-width: none;
-  max-height: 52%;
+  width: min(92%, 28rem);
+  max-height: 46%;
   object-fit: contain;
   object-position: left top;
   align-self: start;
-  margin-top: clamp(0.25rem, 2vh, 1.5rem);
-  margin-left: -2%;
+  margin-top: clamp(0.25rem, 2vh, 1.25rem);
 }
 
 .slide--cover .slide__client {
