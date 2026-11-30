@@ -6,5 +6,7 @@ Disallow: /quote-calculator
 Disallow: /quote-calculator.html
 Disallow: /live-quote
 Disallow: /live-quote.html
+Disallow: /deck
+Disallow: /deck.html
 
 Sitemap: https://judecoffee.com/sitemap.xml

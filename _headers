@@ -12,3 +12,9 @@
 
 /robots.txt
   Cache-Control: public, max-age=3600
+
+/deck
+  X-Robots-Tag: noindex, nofollow
+
+/deck.html
+  X-Robots-Tag: noindex, nofollow
