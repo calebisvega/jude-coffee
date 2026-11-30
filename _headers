@@ -18,3 +18,9 @@
 
 /deck.html
   X-Robots-Tag: noindex, nofollow
+
+/lrh-deck
+  X-Robots-Tag: noindex, nofollow
+
+/lrh-deck.html
+  X-Robots-Tag: noindex, nofollow

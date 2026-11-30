@@ -8,5 +8,7 @@ Disallow: /live-quote
 Disallow: /live-quote.html
 Disallow: /deck
 Disallow: /deck.html
+Disallow: /lrh-deck
+Disallow: /lrh-deck.html
 
 Sitemap: https://judecoffee.com/sitemap.xml
