@@ -133,12 +133,14 @@ img {
 }
 
 .slide--cover .slide__logo {
-  width: min(100%, 34rem);
-  max-height: 48%;
+  width: min(118%, 42rem);
+  max-width: none;
+  max-height: 52%;
   object-fit: contain;
   object-position: left top;
   align-self: start;
-  margin-top: clamp(0.5rem, 4vh, 2.5rem);
+  margin-top: clamp(0.25rem, 2vh, 1.5rem);
+  margin-left: -2%;
 }
 
 .slide--cover .slide__client {
@@ -148,6 +150,7 @@ img {
   letter-spacing: -0.02em;
   line-height: 1.05;
   text-transform: uppercase;
+  max-width: 14ch;
 }
 
 .slide--cover .slide__client-at {
