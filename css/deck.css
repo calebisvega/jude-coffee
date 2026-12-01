@@ -1,14 +1,30 @@
 /* Jude Coffee — private client deck */
 
+@font-face {
+  font-family: "Mabry Pro";
+  src: url("/fonts/MabryPro-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GT America Mono";
+  src: url("/fonts/GT-America-Mono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --deck-bg: #000;
   --deck-fg: #f5f5f0;
   --deck-muted: rgba(245, 245, 240, 0.55);
   --deck-sage: #69966b;
   --deck-line: rgba(245, 245, 240, 0.22);
-  --deck-mono: "DM Sans", Inter, system-ui, sans-serif;
-  --deck-sans: Inter, system-ui, sans-serif;
-  --deck-tagline: "DM Sans", system-ui, sans-serif;
+  --deck-mono: "GT America Mono", ui-monospace, monospace;
+  --deck-sans: "Mabry Pro", system-ui, sans-serif;
+  --deck-tagline: "Mabry Pro", system-ui, sans-serif;
   --deck-gutter: clamp(1rem, 3.5vw, 2.5rem);
   --deck-safe-top: max(0.75rem, env(safe-area-inset-top));
   --deck-safe-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -92,10 +108,11 @@ img {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
+  font-family: var(--deck-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--deck-muted);
+  color: rgba(245, 245, 240, 0.72);
   pointer-events: none;
 }
 
@@ -112,53 +129,79 @@ img {
 /* —— Cover —— */
 .slide--cover {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
-  gap: clamp(1rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+  gap: 0;
   align-items: stretch;
-  padding-bottom: 2.4rem;
+  padding: 0;
+  overflow: hidden;
 }
 
 .slide--cover .slide__photo {
   min-height: 0;
   height: 100%;
-  object-fit: cover;
   width: 100%;
-  border-radius: 1px;
+  object-fit: cover;
+  object-position: center center;
+  border-radius: 0;
 }
 
 .slide--cover .slide__brand {
-  display: grid;
-  grid-template-rows: 1fr auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   min-height: 0;
-  padding-bottom: 1.5rem;
+  padding:
+    clamp(1.25rem, 4.5vh, 2.75rem)
+    clamp(1.25rem, 4vw, 3rem)
+    clamp(2.4rem, 5vh, 3.25rem)
+    clamp(1.1rem, 3.2vw, 2.35rem);
 }
 
 .slide--cover .slide__logo {
-  width: min(92%, 28rem);
-  max-height: 46%;
+  width: min(108%, 40rem);
+  max-width: none;
+  height: auto;
+  max-height: none;
   object-fit: contain;
   object-position: left top;
   align-self: start;
-  margin-top: clamp(0.25rem, 2vh, 1.25rem);
+  margin-left: -2%;
+  margin-top: -0.5rem;
+  /* Match PDF: oversized mark dominating the upper right panel */
+  transform: scale(1.08);
+  transform-origin: left top;
 }
 
 .slide--cover .slide__client {
   margin: 0;
-  font-size: clamp(1.35rem, 3.4vw, 2.65rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  text-transform: uppercase;
-  max-width: 14ch;
+  margin-top: auto;
+  font-family: var(--deck-sans);
+  font-size: clamp(1.55rem, 4.1vw, 3.15rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+  text-transform: none;
+  max-width: 11ch;
+  padding-bottom: 0.35rem;
 }
 
 .slide--cover .slide__client-at {
   display: block;
-  font-size: 0.42em;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  opacity: 0.75;
-  margin-bottom: 0.35em;
+  font-size: 0.38em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+  margin-bottom: 0.45em;
+  text-transform: none;
+}
+
+.slide--cover .slide__footer {
+  position: absolute;
+  left: clamp(1.1rem, 3.2vw, 2.35rem);
+  right: clamp(1.25rem, 4vw, 3rem);
+  bottom: clamp(0.85rem, 2.2vh, 1.35rem);
+  width: auto;
 }
 
 /* —— Intro —— */
@@ -186,9 +229,10 @@ img {
 
 .slide--intro .slide__headline {
   margin: 0;
+  font-family: var(--deck-sans);
   font-size: clamp(1.55rem, 3.6vw, 2.85rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   line-height: 1.08;
   max-width: 14ch;
 }
@@ -223,9 +267,10 @@ img {
 
 .slide__title {
   margin: 0;
+  font-family: var(--deck-sans);
   font-size: clamp(1.75rem, 4vw, 3.25rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 
@@ -387,9 +432,10 @@ img {
 
 .slide--cta .slide__headline {
   margin: 0;
+  font-family: var(--deck-sans);
   font-size: clamp(1.85rem, 4.2vw, 3.4rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   line-height: 1.02;
   max-width: 10ch;
 }
@@ -460,8 +506,9 @@ img {
 
 .deck-bar__brand {
   margin: 0;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  font-family: var(--deck-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--deck-muted);
   white-space: nowrap;
@@ -551,22 +598,34 @@ img {
 
   .slide--cover {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(0, 48%) auto;
-    gap: 1rem;
+    grid-template-rows: minmax(0, 42%) minmax(0, 1fr);
+    gap: 0;
   }
 
   .slide--cover .slide__photo {
     height: 100%;
-    max-height: 42vh;
+    max-height: none;
+  }
+
+  .slide--cover .slide__brand {
+    padding: 1.1rem 1.15rem 2.4rem;
   }
 
   .slide--cover .slide__logo {
-    max-height: 28%;
-    margin-top: 0.25rem;
+    width: min(100%, 18rem);
+    transform: none;
+    margin-left: 0;
+    margin-top: 0;
   }
 
   .slide--cover .slide__client {
-    font-size: clamp(1.35rem, 7vw, 2rem);
+    font-size: clamp(1.55rem, 7.5vw, 2.25rem);
+    max-width: none;
+  }
+
+  .slide--cover .slide__footer {
+    left: 1.15rem;
+    right: 1.15rem;
   }
 
   .slide--intro {
