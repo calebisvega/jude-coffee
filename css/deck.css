@@ -25,6 +25,7 @@
   --deck-mono: "GT America Mono", ui-monospace, monospace;
   --deck-sans: "Mabry Pro", system-ui, sans-serif;
   --deck-tagline: "Mabry Pro", system-ui, sans-serif;
+  --deck-mono-stroke: 2pt;
   --deck-gutter: clamp(1rem, 3.5vw, 2.5rem);
   --deck-safe-top: max(0.75rem, env(safe-area-inset-top));
   --deck-safe-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -100,6 +101,12 @@ img {
   }
 }
 
+.deck-mono {
+  font-family: var(--deck-mono);
+  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  paint-order: stroke fill;
+}
+
 .slide__footer {
   position: absolute;
   left: var(--deck-gutter);
@@ -113,6 +120,8 @@ img {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(245, 245, 240, 0.72);
+  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  paint-order: stroke fill;
   pointer-events: none;
 }
 
@@ -247,6 +256,8 @@ img {
   line-height: 1.45;
   max-width: 34ch;
   color: rgba(245, 245, 240, 0.88);
+  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  paint-order: stroke fill;
 }
 
 .slide--intro .slide__illus {
@@ -254,7 +265,7 @@ img {
   grid-row: 2;
   justify-self: end;
   align-self: end;
-  width: min(100%, 18rem);
+  width: min(100%, 16rem);
   margin-bottom: 0.4rem;
 }
 
@@ -391,6 +402,8 @@ img {
   font-size: clamp(0.68rem, 1.05vw, 0.82rem);
   line-height: 1.5;
   color: rgba(245, 245, 240, 0.9);
+  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  paint-order: stroke fill;
 }
 
 .slide--reviews .quote footer {
@@ -408,6 +421,8 @@ img {
   font-weight: 400;
   color: var(--deck-muted);
   font-size: 0.62rem;
+  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  paint-order: stroke fill;
 }
 
 /* —— CTA —— */
@@ -475,6 +490,8 @@ img {
   font-size: 0.72em;
   color: var(--deck-muted);
   margin-top: 0.35rem;
+  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  paint-order: stroke fill;
 }
 
 .slide--cta .slide__meet {
@@ -490,6 +507,8 @@ img {
   color: var(--deck-muted);
   font-size: 0.72em;
   margin-bottom: 0.35rem;
+  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  paint-order: stroke fill;
 }
 
 .slide--cta .slide__meet a {
@@ -510,20 +529,6 @@ img {
   justify-content: space-between;
   gap: 0.75rem;
   min-height: 2.4rem;
-}
-
-.deck-bar__brand {
-  margin: 0;
-  font-family: var(--deck-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--deck-muted);
-  white-space: nowrap;
-}
-
-.deck-bar__brand span {
-  color: var(--deck-sage);
 }
 
 .deck-bar__dots {
@@ -597,14 +602,12 @@ img {
   color: var(--deck-muted);
   font-variant-numeric: tabular-nums;
   min-width: 2.8rem;
-  text-align: right;
+  text-align: left;
+  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  paint-order: stroke fill;
 }
 
 @media (max-width: 820px) {
-  .deck-bar__brand {
-    display: none;
-  }
-
   .slide--cover {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 42%) minmax(0, 1fr);
