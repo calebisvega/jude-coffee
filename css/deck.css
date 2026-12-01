@@ -34,6 +34,7 @@
   --deck-cover-logo-scale: 1; /* edge of e → (AT); dial down if needed */
   --deck-cover-logo-shift-y: 0px;
   --deck-cover-client-shift-y: 28px;
+  --deck-cover-client-leading: 0.88;
   --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
   --deck-intro-headline-size: clamp(3rem, 7.5vw, 96px);
@@ -169,11 +170,12 @@ img {
 .slide--cover .slide__photo {
   min-height: 0;
   box-sizing: border-box;
-  width: calc(100% - (2 * var(--deck-cover-photo-inset)));
+  /* Full column width; vertical inset only for centering */
+  width: 100%;
   height: calc(100% - (2 * var(--deck-cover-photo-inset)));
   margin-top: var(--deck-cover-photo-inset);
-  margin-left: var(--deck-cover-photo-inset);
-  margin-right: var(--deck-cover-photo-inset);
+  margin-left: 0;
+  margin-right: 0;
   align-self: start;
   object-fit: cover;
   object-position: center center;
@@ -241,7 +243,7 @@ img {
   font-size: var(--deck-cover-client-size);
   font-weight: 400;
   letter-spacing: -0.015em;
-  line-height: 0.95;
+  line-height: var(--deck-cover-client-leading);
   text-transform: none;
   padding-bottom: 0;
   transform: translateY(var(--deck-cover-client-shift-y));
@@ -254,7 +256,7 @@ img {
   letter-spacing: 0.04em;
   color: var(--deck-fg);
   opacity: 1;
-  margin-bottom: 0.4em;
+  margin-bottom: 0.28em;
   text-align: right;
   text-transform: none;
 }
@@ -720,11 +722,11 @@ img {
   }
 
   .slide--cover .slide__photo {
-    width: calc(100% - (2 * var(--deck-cover-photo-inset)));
+    width: 100%;
     height: calc(100% - var(--deck-cover-photo-inset));
     margin-top: var(--deck-cover-photo-inset);
-    margin-left: var(--deck-cover-photo-inset);
-    margin-right: var(--deck-cover-photo-inset);
+    margin-left: 0;
+    margin-right: 0;
     max-height: none;
   }
 
