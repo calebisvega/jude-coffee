@@ -972,23 +972,23 @@ img {
 
   .slide--how .slide__steps {
     grid-template-columns: 1fr;
-    gap: 0.55rem;
+    /* Images/rows much closer together */
+    gap: 0.3rem;
     padding-top: 0.55rem;
     margin-top: 0;
   }
 
   .slide--how .step {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 0.55rem;
+    align-items: center;
   }
 
   .slide--how .step img {
     aspect-ratio: 5 / 4;
     min-height: 0;
     width: 100%;
-    max-height: none;
   }
 
   .slide--how .step figcaption {
@@ -996,7 +996,7 @@ img {
   }
 
   .slide--how .step__title {
-    font-size: clamp(1.35rem, 5.5vw, 1.75rem);
+    font-size: clamp(1.2rem, 5vw, 1.55rem);
   }
 
   /* Drop multi-line subs so rows stay clean */
@@ -1049,7 +1049,7 @@ img {
   }
 
   .slide--depth .slide__pull {
-    font-size: clamp(1.05rem, 4.2vw, 1.25rem);
+    font-size: clamp(0.82rem, 3.3vw, 0.98rem);
   }
 
   /* Drop trailing body block to avoid cramped overlap */
@@ -1091,16 +1091,20 @@ img {
   }
 
   .slide--reviews .quote p {
-    font-size: clamp(0.88rem, 3.6vw, 1.02rem);
-    line-height: 1.4;
+    font-size: clamp(0.7rem, 2.9vw, 0.82rem);
+    line-height: 1.45;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 5;
+    -webkit-line-clamp: 9;
     overflow: hidden;
   }
 
   .slide--reviews .quote footer {
-    font-size: clamp(1.05rem, 4vw, 1.2rem);
+    font-size: clamp(0.88rem, 3.4vw, 1.02rem);
+  }
+
+  .slide--reviews .quote footer span {
+    font-size: 0.65em;
   }
 
   /* —— CTA —— */
