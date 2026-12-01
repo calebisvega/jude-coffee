@@ -31,7 +31,7 @@
   --deck-page-margin: 15px;
   --deck-footer-bottom: 15px;
   --deck-footer-stack: 2.75rem;
-  --deck-cover-logo-scale: 1;
+  --deck-cover-logo-scale: 1; /* edge of e → (AT); dial down if needed */
   --deck-cover-logo-shift-y: 0px;
   --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
@@ -215,9 +215,10 @@ img {
 }
 
 .slide--cover .slide__logo {
-  /* Full cluster width → e sits above (AT); top locked to photo top edge */
+  /* Shrink to client column so the e edge lands above (AT) */
   width: 100%;
-  max-width: none;
+  max-width: 100%;
+  min-width: 0;
   height: auto;
   max-height: none;
   object-fit: contain;
