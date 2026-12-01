@@ -11,8 +11,13 @@
   var track = document.getElementById("deck-track");
   var total = slides.length;
   var index = 0;
+
+  var pointerId = null;
   var startX = 0;
   var startY = 0;
+  var dragging = false;
+  var axisLocked = null;
+  var dragOffset = 0;
 
   if (!total || !dotsWrap || !prev || !next || !count || !stage || !track) return;
 
@@ -31,8 +36,14 @@
     dotsWrap.appendChild(dot);
   }
 
-  function sync() {
-    track.style.transform = "translate3d(" + -index * 100 + "%, 0, 0)";
+  function trackX(forIndex, extraPx) {
+    var base = -forIndex * 100;
+    if (!extraPx) return "translate3d(" + base + "%, 0, 0)";
+    return "translate3d(calc(" + base + "% + " + extraPx + "px), 0, 0)";
+  }
+
+  function sync(extraPx) {
+    track.style.transform = trackX(index, extraPx || 0);
     for (var i = 0; i < total; i++) {
       slides[i].classList.toggle("is-active", i === index);
       var d = dotsWrap.children[i];
@@ -48,7 +59,7 @@
   }
 
   function go(n) {
-    if (n < 0 || n >= total || n === index) return;
+    if (n < 0 || n >= total) return;
     index = n;
     sync();
   }
@@ -74,28 +85,75 @@
     }
   });
 
-  stage.addEventListener(
-    "touchstart",
-    function (e) {
-      if (!e.changedTouches.length) return;
-      startX = e.changedTouches[0].clientX;
-      startY = e.changedTouches[0].clientY;
-    },
-    { passive: true }
-  );
+  function onPointerDown(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.target.closest("a, button, input, textarea, select, label")) return;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    dragging = false;
+    axisLocked = null;
+    dragOffset = 0;
+    try {
+      stage.setPointerCapture(e.pointerId);
+    } catch (err) {}
+  }
 
-  stage.addEventListener(
-    "touchend",
-    function (e) {
-      if (!e.changedTouches.length) return;
-      var dx = e.changedTouches[0].clientX - startX;
-      var dy = e.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
-      if (dx < 0) go(index + 1);
-      else go(index - 1);
-    },
-    { passive: true }
-  );
+  function onPointerMove(e) {
+    if (pointerId !== e.pointerId) return;
+    var dx = e.clientX - startX;
+    var dy = e.clientY - startY;
+
+    if (!axisLocked) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      axisLocked = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+      if (axisLocked === "x") {
+        dragging = true;
+        stage.classList.add("is-dragging");
+      }
+    }
+
+    if (axisLocked !== "x") return;
+    e.preventDefault();
+
+    var width = stage.clientWidth || 1;
+    var resistance = 0.35;
+    if ((index === 0 && dx > 0) || (index === total - 1 && dx < 0)) {
+      dx = dx * resistance;
+    }
+    dragOffset = dx;
+    sync(dragOffset);
+  }
+
+  function onPointerUp(e) {
+    if (pointerId !== e.pointerId) return;
+    pointerId = null;
+    stage.classList.remove("is-dragging");
+
+    if (!dragging || axisLocked !== "x") {
+      dragging = false;
+      axisLocked = null;
+      dragOffset = 0;
+      sync();
+      return;
+    }
+
+    var width = stage.clientWidth || 1;
+    var threshold = Math.min(72, width * 0.18);
+    var nextIndex = index;
+    if (dragOffset <= -threshold) nextIndex = index + 1;
+    else if (dragOffset >= threshold) nextIndex = index - 1;
+
+    dragging = false;
+    axisLocked = null;
+    dragOffset = 0;
+    go(nextIndex);
+  }
+
+  stage.addEventListener("pointerdown", onPointerDown);
+  stage.addEventListener("pointermove", onPointerMove);
+  stage.addEventListener("pointerup", onPointerUp);
+  stage.addEventListener("pointercancel", onPointerUp);
 
   sync();
 })();
