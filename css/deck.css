@@ -1048,13 +1048,15 @@ img {
     height: 0.55rem;
   }
 
-  .slide--depth .slide__prose p {
+  .slide--depth .slide__prose p:not(.slide__pull) {
     font-size: clamp(1.2rem, 4.8vw, 1.45rem);
   }
 
+  .slide--depth .slide__prose p.slide__pull,
   .slide--depth .slide__pull {
-    /* Mobile only — way smaller than Mabry body */
-    font-size: 8px;
+    /* Beats .slide__prose p specificity — was stuck at Mabry size */
+    font-size: 8px !important;
+    line-height: 1.3;
   }
 
   /* Drop trailing body block to avoid cramped overlap */
