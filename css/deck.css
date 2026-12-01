@@ -153,11 +153,12 @@ img {
 /* —— Cover —— */
 .slide--cover {
   display: grid;
-  grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+  grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
   gap: 0;
   align-items: stretch;
   padding: 0;
-  overflow: hidden;
+  /* Photo frame clips the image; brand stays visible so Regional’s g isn’t cut */
+  overflow: visible;
 }
 
 .slide--cover .slide__photo-frame {
@@ -187,7 +188,8 @@ img {
   flex-direction: column;
   align-items: flex-end;
   min-height: 0;
-  overflow: hidden;
+  /* Visible so Regional’s g can hang past the baseline without clipping */
+  overflow: visible;
   /* Top/bottom/right match photo inset so R meets photo bottom */
   padding:
     var(--deck-cover-photo-inset)
@@ -213,6 +215,7 @@ img {
   max-width: 100%;
   min-height: 0;
   flex: 1;
+  overflow: visible;
 }
 
 .slide--cover .slide__logo {
@@ -242,6 +245,7 @@ img {
   line-height: var(--deck-cover-client-leading);
   text-transform: none;
   padding-bottom: 0;
+  overflow: visible;
   /* Nudge so the ink bottom of the R meets the photo bottom edge */
   transform: translateY(var(--deck-cover-client-baseline-nudge));
 }
