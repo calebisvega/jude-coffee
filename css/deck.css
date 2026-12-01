@@ -1053,7 +1053,8 @@ img {
   }
 
   .slide--depth .slide__pull {
-    font-size: clamp(0.72rem, 2.9vw, 0.88rem);
+    /* Mobile only — way smaller than Mabry body */
+    font-size: 10px;
   }
 
   /* Drop trailing body block to avoid cramped overlap */
