@@ -34,8 +34,8 @@
   --deck-cover-logo-scale: 1; /* edge of e → (AT); dial down if needed */
   --deck-cover-logo-shift-y: 0px;
   --deck-cover-client-shift-y: 0px;
-  /* Optical: R ink bottom ↔ photo bottom (was 0.22em — too far) */
-  --deck-cover-client-baseline-nudge: 0.04em;
+  /* Optical: R ink bottom ↔ photo bottom */
+  --deck-cover-client-baseline-nudge: 0.12em;
   --deck-cover-client-leading: 0.88;
   --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
@@ -54,7 +54,8 @@
   --deck-depth-pull-size: clamp(1.15rem, 2vw, 1.55rem);
   --deck-cta-signoff-size: clamp(0.95rem, 1.4vw, 1.15rem);
   --deck-cta-signoff-meta: 0.72em;
-  --deck-gutter: clamp(1rem, 3.5vw, 2.5rem);
+  /* Same outer edge as cover photo inset on every slide */
+  --deck-gutter: var(--deck-page-margin);
   --deck-safe-top: max(0.75rem, env(safe-area-inset-top));
   --deck-safe-bottom: max(0.5rem, env(safe-area-inset-bottom));
   --deck-safe-left: max(0.75rem, env(safe-area-inset-left));
@@ -195,9 +196,10 @@ img {
 .slide--cover .slide__photo-frame {
   min-height: 0;
   box-sizing: border-box;
-  width: 100%;
+  width: calc(100% - var(--deck-cover-photo-inset));
   height: calc(100% - (2 * var(--deck-cover-photo-inset)));
   margin-top: var(--deck-cover-photo-inset);
+  margin-left: var(--deck-cover-photo-inset);
   align-self: start;
   overflow: hidden;
   border-radius: 0;
@@ -219,10 +221,10 @@ img {
   align-items: flex-end;
   min-height: 0;
   overflow: hidden;
-  /* Top/bottom match photo inset so R meets photo bottom */
+  /* Top/bottom/right match photo inset so R meets photo bottom */
   padding:
     var(--deck-cover-photo-inset)
-    clamp(1rem, 3.5vw, 2.5rem)
+    var(--deck-cover-photo-inset)
     var(--deck-cover-photo-inset)
     clamp(0.85rem, 2.8vw, 2rem);
 }
@@ -763,13 +765,15 @@ img {
   }
 
   .slide--cover .slide__photo-frame {
+    width: calc(100% - (2 * var(--deck-cover-photo-inset)));
     height: calc(100% - var(--deck-cover-photo-inset));
     margin-top: var(--deck-cover-photo-inset);
+    margin-left: var(--deck-cover-photo-inset);
     max-height: none;
   }
 
   .slide--cover .slide__brand {
-    padding: 1.1rem 1.15rem var(--deck-cover-photo-inset);
+    padding: 1.1rem var(--deck-cover-photo-inset) var(--deck-cover-photo-inset);
   }
 
   .slide--cover .slide__cluster {
