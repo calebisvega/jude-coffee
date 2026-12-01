@@ -32,7 +32,7 @@
   --deck-cover-logo-shift-x: 48px;
   --deck-cover-logo-shift-y: -18px;
   --deck-cover-client-size: clamp(3.25rem, 8.5vw, 6.75rem);
-  --deck-cover-photo-bottom-gap: 3.25rem;
+  --deck-cover-photo-inset: 2.5rem;
   --deck-intro-headline-size: clamp(2.75rem, 7.2vw, 92px);
   --deck-intro-blurb-size: clamp(0.75rem, 1.1vw, 15px);
   --deck-intro-illus-width: 240px;
@@ -160,8 +160,11 @@ img {
 
 .slide--cover .slide__photo {
   min-height: 0;
-  height: calc(100% - var(--deck-cover-photo-bottom-gap));
-  width: 100%;
+  box-sizing: border-box;
+  width: calc(100% - var(--deck-cover-photo-inset));
+  height: calc(100% - (2 * var(--deck-cover-photo-inset)));
+  margin-top: var(--deck-cover-photo-inset);
+  margin-left: var(--deck-cover-photo-inset);
   align-self: start;
   object-fit: cover;
   object-position: center center;
@@ -226,8 +229,8 @@ img {
   position: absolute;
   left: clamp(1.1rem, 3.2vw, 2.35rem);
   right: clamp(1.25rem, 4vw, 3rem);
-  /* Sit on the same baseline as the shortened cover photo */
-  bottom: var(--deck-cover-photo-bottom-gap);
+  /* Align with vertically-centered cover photo bottom edge */
+  bottom: var(--deck-cover-photo-inset);
   width: auto;
   transform: translateY(50%);
 }
@@ -646,7 +649,11 @@ img {
   }
 
   .slide--cover .slide__photo {
-    height: 100%;
+    width: calc(100% - (2 * var(--deck-cover-photo-inset)));
+    height: calc(100% - var(--deck-cover-photo-inset));
+    margin-top: var(--deck-cover-photo-inset);
+    margin-left: var(--deck-cover-photo-inset);
+    margin-right: var(--deck-cover-photo-inset);
     max-height: none;
   }
 
