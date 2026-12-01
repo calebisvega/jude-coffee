@@ -105,7 +105,7 @@
     var dy = e.clientY - startY;
 
     if (!axisLocked) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
       axisLocked = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
       if (axisLocked === "x") {
         dragging = true;
@@ -139,7 +139,7 @@
     }
 
     var width = stage.clientWidth || 1;
-    var threshold = Math.min(72, width * 0.18);
+    var threshold = Math.min(56, width * 0.14);
     var nextIndex = index;
     if (dragOffset <= -threshold) nextIndex = index + 1;
     else if (dragOffset >= threshold) nextIndex = index - 1;
@@ -150,10 +150,17 @@
     go(nextIndex);
   }
 
-  stage.addEventListener("pointerdown", onPointerDown);
-  stage.addEventListener("pointermove", onPointerMove);
-  stage.addEventListener("pointerup", onPointerUp);
-  stage.addEventListener("pointercancel", onPointerUp);
+  stage.addEventListener("pointerdown", onPointerDown, { passive: true });
+  stage.addEventListener("pointermove", onPointerMove, { passive: false });
+  stage.addEventListener("pointerup", onPointerUp, { passive: true });
+  stage.addEventListener("pointercancel", onPointerUp, { passive: true });
+  stage.addEventListener(
+    "lostpointercapture",
+    function (e) {
+      if (pointerId === e.pointerId) onPointerUp(e);
+    },
+    { passive: true }
+  );
 
   sync();
 })();
