@@ -27,11 +27,12 @@
   --deck-tagline: "Mabry Pro", system-ui, sans-serif;
   --deck-mono-stroke: 1pt;
   --deck-mono-color: #ffffff;
-  --deck-cover-logo-scale: 1.58;
-  --deck-cover-logo-width: min(128%, 46rem);
-  --deck-cover-logo-shift-x: 48px;
+  --deck-cover-mark-width: min(68%, 42rem);
+  --deck-cover-logo-scale: 1;
+  --deck-cover-logo-width: var(--deck-cover-mark-width);
+  --deck-cover-logo-shift-x: 0px;
   --deck-cover-logo-shift-y: -6px;
-  --deck-cover-client-size: clamp(3.25rem, 8.5vw, 6.75rem);
+  --deck-cover-client-size: clamp(3.5rem, 9vw, 7.25rem);
   --deck-cover-photo-inset: 15px;
   --deck-intro-headline-size: clamp(2.75rem, 7.2vw, 92px);
   --deck-intro-blurb-size: clamp(0.75rem, 1.1vw, 15px);
@@ -203,15 +204,18 @@ img {
 .slide--cover .slide__client {
   margin: 0;
   margin-top: auto;
+  margin-right: var(--deck-cover-logo-shift-x);
   align-self: end;
+  width: var(--deck-cover-mark-width);
+  max-width: var(--deck-cover-mark-width);
   text-align: right;
+  color: var(--deck-fg);
   font-family: var(--deck-sans);
   font-size: var(--deck-cover-client-size);
   font-weight: 400;
   letter-spacing: -0.015em;
   line-height: 0.95;
   text-transform: none;
-  max-width: 14ch;
   padding-bottom: 0.15rem;
 }
 
@@ -220,7 +224,8 @@ img {
   font-size: 0.36em;
   font-weight: 400;
   letter-spacing: 0.04em;
-  opacity: 0.85;
+  color: var(--deck-fg);
+  opacity: 1;
   margin-bottom: 0.4em;
   text-align: right;
   text-transform: none;
