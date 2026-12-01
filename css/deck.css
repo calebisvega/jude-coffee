@@ -157,7 +157,7 @@ img {
 /* —— Cover —— */
 .slide--cover {
   display: grid;
-  grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
+  grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
   gap: 0;
   align-items: stretch;
   padding: 0;
@@ -252,6 +252,11 @@ img {
   overflow: visible;
   /* +0.22em offsets the brand’s descender padding so type doesn’t shift */
   transform: translateY(calc(var(--deck-cover-client-baseline-nudge) + 0.22em));
+}
+
+.slide--cover .slide__client-line {
+  display: block;
+  white-space: nowrap;
 }
 
 .slide--cover .slide__client-at {
@@ -618,10 +623,13 @@ img {
 
 .slide--cta .slide__lead {
   margin: 0.85rem 0 0;
+  font-family: var(--deck-mono);
   font-size: var(--deck-cta-lead-size);
   line-height: 1.35;
   max-width: none;
-  color: rgba(245, 245, 240, 0.88);
+  color: var(--deck-mono-color);
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
+  paint-order: stroke fill;
 }
 
 .slide--cta .slide__lead span {
