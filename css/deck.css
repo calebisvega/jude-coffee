@@ -31,7 +31,7 @@
   --deck-cover-logo-width: min(128%, 46rem);
   --deck-cover-logo-shift-x: 48px;
   --deck-cover-logo-shift-y: -18px;
-  --deck-cover-client-size: clamp(2.75rem, 7.2vw, 5.75rem);
+  --deck-cover-client-size: clamp(3.25rem, 8.5vw, 6.75rem);
   --deck-intro-headline-size: clamp(2rem, 4.5vw, 56px);
   --deck-intro-blurb-size: clamp(0.75rem, 1.1vw, 15px);
   --deck-intro-illus-width: 240px;
@@ -197,8 +197,8 @@ img {
 .slide--cover .slide__client {
   margin: 0;
   margin-top: auto;
-  align-self: start;
-  text-align: left;
+  align-self: end;
+  text-align: right;
   font-family: var(--deck-sans);
   font-size: var(--deck-cover-client-size);
   font-weight: 400;
@@ -216,7 +216,7 @@ img {
   letter-spacing: 0.04em;
   opacity: 0.85;
   margin-bottom: 0.4em;
-  text-align: left;
+  text-align: right;
   text-transform: none;
 }
 
@@ -652,10 +652,10 @@ img {
   }
 
   .slide--cover .slide__client {
-    font-size: clamp(2.35rem, 10vw, 3.25rem);
+    font-size: clamp(2.75rem, 11vw, 3.75rem);
     max-width: none;
-    align-self: start;
-    text-align: left;
+    align-self: end;
+    text-align: right;
   }
 
   .slide--cover .slide__footer {
