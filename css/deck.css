@@ -45,12 +45,13 @@
   --deck-intro-bottom-anchor: var(--deck-page-margin);
   --deck-depth-body-size: clamp(1.1rem, 1.85vw, 1.4rem);
   --deck-depth-pull-size: clamp(0.82rem, 1.25vw, 1.05rem);
-  --deck-how-step-type-size: var(--deck-depth-body-size);
+  --deck-how-step-type-size: clamp(1.55rem, 2.7vw, 2.15rem);
   --deck-how-step-sub-size: clamp(0.78rem, 1.15vw, 0.95rem);
   --deck-how-img-gap: 0.45rem;
   --deck-depth-photo-inset: var(--deck-page-margin);
   --deck-review-quote-size: clamp(0.85rem, 1.35vw, 1.05rem);
-  --deck-review-name-size: clamp(1.25rem, 1.9vw, 1.6rem);
+  --deck-review-name-size: clamp(1.05rem, 1.55vw, 1.3rem);
+  --deck-review-meta-size: clamp(0.58rem, 0.9vw, 0.7rem);
   --deck-review-quote-gap: clamp(2rem, 4vw, 3.5rem);
   --deck-cta-headline-size: clamp(3.6rem, 9vw, 118px);
   --deck-cta-lead-size: clamp(1.05rem, 1.65vw, 1.3rem);
@@ -414,8 +415,7 @@ img {
   font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.1;
-  /* Keep color; stroke off Mabry */
-  color: var(--deck-mono-color);
+  color: #ffffff;
   -webkit-text-stroke: 0;
 }
 
@@ -544,10 +544,24 @@ img {
   gap: var(--deck-how-img-gap);
 }
 
-.slide--reviews .slide__strip img {
+.slide--reviews .slide__strip-frame {
   width: 100%;
   aspect-ratio: 5 / 4;
+  overflow: hidden;
+}
+
+.slide--reviews .slide__strip-frame img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+/* Scale up crop on the 3 right strip images; frame aspect unchanged */
+.slide--reviews .slide__strip-frame.is-zoom img {
+  transform: scale(1.18);
+  transform-origin: center center;
 }
 
 .slide--reviews .slide__quotes {
@@ -593,6 +607,17 @@ img {
   font-size: var(--deck-review-name-size);
   font-weight: 400;
   letter-spacing: 0.01em;
+}
+
+.slide--reviews .quote footer span {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--deck-mono);
+  font-weight: 400;
+  color: var(--deck-mono-color);
+  font-size: var(--deck-review-meta-size);
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
+  paint-order: stroke fill;
 }
 
 /* —— CTA —— */
@@ -668,9 +693,10 @@ img {
   max-width: 100%;
   text-align: left;
   font-family: var(--deck-sans);
-  font-size: var(--deck-cta-signoff-size);
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
   font-weight: 400;
   line-height: 1.25;
+  color: #ffffff;
 }
 
 .slide--cta .slide__signoff {
@@ -687,6 +713,7 @@ img {
   font-size: var(--deck-cta-signoff-size);
   font-weight: 400;
   line-height: 1.25;
+  color: #ffffff;
 }
 
 .slide--cta .slide__names span {
@@ -706,7 +733,7 @@ img {
   font-family: var(--deck-sans);
   font-weight: 400;
   font-size: 1em;
-  color: var(--deck-fg);
+  color: #ffffff;
   -webkit-text-stroke: 0;
 }
 
