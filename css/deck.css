@@ -27,12 +27,9 @@
   --deck-tagline: "Mabry Pro", system-ui, sans-serif;
   --deck-mono-stroke: 1pt;
   --deck-mono-color: #ffffff;
-  --deck-cover-mark-width: min(68%, 42rem);
-  --deck-cover-logo-scale: 1;
-  --deck-cover-logo-width: var(--deck-cover-mark-width);
-  --deck-cover-logo-shift-x: 0px;
+  --deck-cover-logo-scale: 1.08;
   --deck-cover-logo-shift-y: -6px;
-  --deck-cover-client-size: clamp(3.5rem, 9vw, 7.25rem);
+  --deck-cover-client-size: clamp(3.25rem, 8.5vw, 6.75rem);
   --deck-cover-photo-inset: 15px;
   --deck-intro-headline-size: clamp(2.5rem, 6.2vw, 78px);
   --deck-intro-blurb-size: clamp(1.05rem, 2.1vw, 28px);
@@ -177,7 +174,6 @@ img {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   min-height: 0;
   overflow: hidden;
   padding:
@@ -187,27 +183,42 @@ img {
     clamp(0.85rem, 2.8vw, 2rem);
 }
 
+/* Logo + Lakeland share one column: left edge = R in Regional */
+.slide--cover .slide__cluster {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: flex-end;
+  width: max-content;
+  max-width: 100%;
+  min-height: 0;
+  flex: 1;
+  margin-left: auto;
+}
+
 .slide--cover .slide__logo {
-  width: var(--deck-cover-logo-width);
+  width: 100%;
   max-width: none;
   height: auto;
   max-height: 52%;
   object-fit: contain;
-  object-position: right top;
-  align-self: end;
-  margin-right: var(--deck-cover-logo-shift-x);
+  object-position: left top;
   margin-top: var(--deck-cover-logo-shift-y);
   transform: scale(var(--deck-cover-logo-scale));
-  transform-origin: right top;
+  transform-origin: left top;
+}
+
+.slide--cover .slide__cluster-end {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.85rem;
 }
 
 .slide--cover .slide__client {
   margin: 0;
-  margin-top: auto;
-  margin-right: var(--deck-cover-logo-shift-x);
-  align-self: end;
-  width: var(--deck-cover-mark-width);
-  max-width: var(--deck-cover-mark-width);
+  width: max-content;
+  max-width: 100%;
   text-align: right;
   color: var(--deck-fg);
   font-family: var(--deck-sans);
@@ -216,7 +227,7 @@ img {
   letter-spacing: -0.015em;
   line-height: 0.95;
   text-transform: none;
-  padding-bottom: 0.15rem;
+  padding-bottom: 0;
 }
 
 .slide--cover .slide__client-at {
@@ -231,14 +242,33 @@ img {
   text-transform: none;
 }
 
-.slide--cover .slide__footer {
+.slide--cover .slide__ig,
+.slide--cover .slide__web {
+  font-family: var(--deck-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--deck-mono-color);
+  text-decoration: none;
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
+  paint-order: stroke fill;
+}
+
+.slide--cover .slide__ig {
+  display: block;
+  /* Sits under the R in Regional (cluster left edge) */
+}
+
+.slide--cover .slide__web {
   position: absolute;
-  left: clamp(1.1rem, 3.2vw, 2.35rem);
   right: clamp(1.25rem, 4vw, 3rem);
-  /* Align with vertically-centered cover photo bottom edge */
   bottom: var(--deck-cover-photo-inset);
-  width: auto;
   transform: translateY(50%);
+}
+
+.slide--cover .slide__ig:hover,
+.slide--cover .slide__web:hover {
+  opacity: 0.85;
 }
 
 /* —— Intro —— */
@@ -667,27 +697,23 @@ img {
     padding: 1.1rem 1.15rem 2.4rem;
   }
 
+  .slide--cover .slide__cluster {
+    width: min(100%, 20rem);
+  }
+
   .slide--cover .slide__logo {
-    width: min(110%, 20rem);
     max-height: 40%;
-    object-position: right top;
-    align-self: end;
+    object-position: left top;
     transform: scale(1.05);
-    transform-origin: right top;
-    margin-right: -4%;
-    margin-left: 0;
+    transform-origin: left top;
     margin-top: -16px;
   }
 
   .slide--cover .slide__client {
     font-size: clamp(2.75rem, 11vw, 3.75rem);
-    max-width: none;
-    align-self: end;
-    text-align: right;
   }
 
-  .slide--cover .slide__footer {
-    left: 1.15rem;
+  .slide--cover .slide__web {
     right: 1.15rem;
   }
 
