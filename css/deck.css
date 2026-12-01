@@ -34,18 +34,19 @@
   --deck-cover-logo-scale: 1; /* edge of e → (AT); dial down if needed */
   --deck-cover-logo-shift-y: 0px;
   --deck-cover-client-shift-y: 0px;
-  /* Optical: push caps down so the R sits on the photo bottom edge */
-  --deck-cover-client-baseline-nudge: 0.22em;
+  /* Optical: R ink bottom ↔ photo bottom (was 0.22em — too far) */
+  --deck-cover-client-baseline-nudge: 0.04em;
   --deck-cover-client-leading: 0.88;
   --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
   --deck-cover-photo-zoom: 1.14;
   --deck-intro-headline-size: clamp(3rem, 7.5vw, 96px);
-  --deck-intro-blurb-size: clamp(0.8rem, 1.35vw, 18px);
+  --deck-intro-blurb-size: clamp(1.05rem, 1.9vw, 26px);
   --deck-intro-illus-width: 240px;
   --deck-intro-illus-shift-y: 0px;
-  --deck-how-step-type-size: clamp(1.25rem, 2.2vw, 1.65rem);
-  --deck-how-step-sub-size: clamp(0.7rem, 1.05vw, 0.85rem);
+  --deck-intro-bottom-anchor: calc(var(--deck-footer-bottom) + 1.35rem);
+  --deck-how-step-type-size: clamp(1.45rem, 2.7vw, 2.05rem);
+  --deck-how-step-sub-size: clamp(0.85rem, 1.35vw, 1.05rem);
   --deck-depth-photo-inset: var(--deck-page-margin);
   --deck-review-quote-size: clamp(0.85rem, 1.35vw, 1.05rem);
   --deck-review-name-size: clamp(0.9rem, 1.25vw, 1.05rem);
@@ -215,11 +216,11 @@ img {
   align-items: flex-end;
   min-height: 0;
   overflow: hidden;
-  /* Top matches photo; bottom pad leaves room for baseline nudge onto photo edge */
+  /* Top/bottom match photo inset so R meets photo bottom */
   padding:
     var(--deck-cover-photo-inset)
     clamp(1rem, 3.5vw, 2.5rem)
-    calc(var(--deck-cover-photo-inset) - 0.08em)
+    var(--deck-cover-photo-inset)
     clamp(0.85rem, 2.8vw, 2rem);
 }
 
@@ -327,7 +328,7 @@ img {
 .slide--intro .slide__blurb {
   position: absolute;
   left: var(--deck-gutter);
-  bottom: calc(var(--deck-footer-bottom) + 1.35rem);
+  bottom: var(--deck-intro-bottom-anchor);
   margin: 0;
   z-index: 1;
   font-family: var(--deck-mono);
@@ -345,10 +346,10 @@ img {
 }
 
 .slide--intro .slide__illus {
-  /* Bottom aligns with period after "guests." (same baseline as blurb) */
+  /* Bottom aligns with hospitality blurb */
   position: absolute;
   right: var(--deck-gutter);
-  bottom: calc(var(--deck-footer-bottom) + 1.35rem);
+  bottom: var(--deck-intro-bottom-anchor);
   width: var(--deck-intro-illus-width);
   max-width: 42%;
   margin: 0;
@@ -360,7 +361,10 @@ img {
 .slide--how {
   display: flex;
   flex-direction: column;
-  gap: clamp(1rem, 2.5vh, 1.75rem);
+  gap: clamp(1.1rem, 2.8vh, 1.85rem);
+  /* Tighter side margins → larger squares; title H + first image share left edge */
+  padding-left: var(--deck-page-margin);
+  padding-right: var(--deck-page-margin);
 }
 
 .slide__title {
@@ -375,22 +379,25 @@ img {
 .slide--how .slide__steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.75rem, 2vw, 1.75rem);
+  gap: clamp(1rem, 2.2vw, 1.75rem);
   align-items: start;
   flex: 1;
   min-height: 0;
+  /* First image left edge = title “H” left edge */
+  margin: 0;
+  width: 100%;
 }
 
 .slide--how .step {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.75rem;
   min-height: 0;
 }
 
 .slide--how .step img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   height: auto;
   object-fit: cover;
   object-position: center center;
@@ -811,7 +818,7 @@ img {
   }
 
   .slide--how .step img {
-    aspect-ratio: 1;
+    aspect-ratio: 1 / 1;
   }
 
   .slide--depth,
