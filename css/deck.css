@@ -205,27 +205,29 @@ img {
 .slide--cover .slide__cluster {
   grid-column: 2;
   grid-row: 1;
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-self: stretch;
+  /* Width comes only from client type — logo is out of flow so it can't inflate it */
   width: max-content;
   max-width: 100%;
   min-height: 0;
 }
 
 .slide--cover .slide__logo {
-  /* Shrink to client column so the e edge lands above (AT) */
+  /* Absolute → width tracks client column; e edge sits above (AT) */
+  position: absolute;
+  left: 0;
+  top: var(--deck-cover-logo-shift-y);
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
   height: auto;
-  max-height: none;
   object-fit: contain;
   object-position: left top;
-  margin-top: var(--deck-cover-logo-shift-y);
   transform: scale(var(--deck-cover-logo-scale));
   transform-origin: left top;
+  pointer-events: none;
 }
 
 .slide--cover .slide__client {
