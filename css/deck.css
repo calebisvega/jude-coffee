@@ -43,15 +43,14 @@
   --deck-intro-illus-width: 240px;
   --deck-intro-illus-shift-y: 0px;
   --deck-intro-bottom-anchor: var(--deck-page-margin);
-  --deck-depth-body-size: clamp(1.35rem, 2.3vw, 1.75rem);
-  --deck-depth-pull-size: clamp(0.9rem, 1.4vw, 1.15rem);
+  --deck-depth-body-size: clamp(1.1rem, 1.85vw, 1.4rem);
+  --deck-depth-pull-size: clamp(0.82rem, 1.25vw, 1.05rem);
   --deck-how-step-type-size: var(--deck-depth-body-size);
   --deck-how-step-sub-size: clamp(0.78rem, 1.15vw, 0.95rem);
   --deck-how-img-gap: 0.45rem;
   --deck-depth-photo-inset: var(--deck-page-margin);
   --deck-review-quote-size: clamp(0.85rem, 1.35vw, 1.05rem);
-  --deck-review-name-size: clamp(1.05rem, 1.55vw, 1.3rem);
-  --deck-review-meta-size: clamp(0.58rem, 0.9vw, 0.7rem);
+  --deck-review-name-size: clamp(1.25rem, 1.9vw, 1.6rem);
   --deck-review-quote-gap: clamp(2rem, 4vw, 3.5rem);
   --deck-cta-headline-size: clamp(3.6rem, 9vw, 118px);
   --deck-cta-lead-size: clamp(1.05rem, 1.65vw, 1.3rem);
@@ -415,10 +414,9 @@ img {
   font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.1;
-  /* Was body color — swapped with body */
+  /* Keep color; stroke off Mabry */
   color: var(--deck-mono-color);
-  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
-  paint-order: stroke fill;
+  -webkit-text-stroke: 0;
 }
 
 .slide--how .step__sub {
@@ -428,10 +426,11 @@ img {
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.4;
-  /* Was title color — swapped with titles */
+  /* Keep color; stroke on GT America matching type color */
   color: var(--deck-fg);
   text-transform: none;
-  -webkit-text-stroke: 0;
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-fg);
+  paint-order: stroke fill;
 }
 
 .slide--how .step__sub span {
@@ -596,17 +595,6 @@ img {
   letter-spacing: 0.01em;
 }
 
-.slide--reviews .quote footer span {
-  display: block;
-  margin-top: 0.25rem;
-  font-family: var(--deck-mono);
-  font-weight: 400;
-  color: var(--deck-mono-color);
-  font-size: var(--deck-review-meta-size);
-  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
-  paint-order: stroke fill;
-}
-
 /* —— CTA —— */
 .slide--cta {
   display: grid;
@@ -648,7 +636,7 @@ img {
   font-size: var(--deck-cta-headline-size);
   font-weight: 400;
   letter-spacing: -0.03em;
-  line-height: 0.92;
+  line-height: 0.82;
   max-width: none;
 }
 
@@ -714,10 +702,9 @@ img {
 
 .slide--cta .slide__meet span {
   display: block;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.12rem;
   font-family: var(--deck-sans);
   font-weight: 400;
-  /* Match Caleb and David size */
   font-size: 1em;
   color: var(--deck-fg);
   -webkit-text-stroke: 0;
@@ -726,9 +713,9 @@ img {
 .slide--cta .slide__meet a {
   font-family: var(--deck-sans);
   font-size: var(--deck-cta-signoff-meta);
-  color: var(--deck-fg);
+  color: #ffffff;
   text-decoration: none;
-  border-bottom: 1px solid rgba(245, 245, 240, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
   -webkit-text-stroke: 0;
 }
 
