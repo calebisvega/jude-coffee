@@ -33,7 +33,7 @@
   --deck-footer-stack: 2.75rem;
   --deck-cover-logo-scale: 1; /* edge of e → (AT); dial down if needed */
   --deck-cover-logo-shift-y: 0px;
-  --deck-cover-client-shift-y: 28px;
+  --deck-cover-client-shift-y: 0px;
   --deck-cover-client-leading: 0.88;
   --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
@@ -184,39 +184,36 @@ img {
 
 .slide--cover .slide__brand {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr max-content;
-  grid-template-rows: 1fr auto;
-  align-items: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   min-height: 0;
   overflow: hidden;
-  /* Top padding matches photo inset so logo top = photo top edge */
+  /* Top/bottom padding match photo inset so logo top + client bottom = photo edges */
   padding:
     var(--deck-cover-photo-inset)
     clamp(1rem, 3.5vw, 2.5rem)
     var(--deck-cover-photo-inset)
     clamp(0.85rem, 2.8vw, 2rem);
-  column-gap: 0;
-  row-gap: 0.85rem;
 }
 
 /*
   Cluster width = Lakeland type (max-content).
   Logo fills that width → J above R, e above (AT).
-  Scaling client size widens the cluster; logo + @judeforall left edge follow.
+  Client sits on the photo bottom edge.
 */
 .slide--cover .slide__cluster {
-  grid-column: 2;
-  grid-row: 1;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-self: stretch;
+  margin-left: auto;
   /* Width comes only from client type — logo is out of flow so it can't inflate it */
   width: max-content;
   max-width: 100%;
   min-height: 0;
+  flex: 1;
 }
 
 .slide--cover .slide__logo {
@@ -259,39 +256,6 @@ img {
   margin-bottom: 0.28em;
   text-align: right;
   text-transform: none;
-}
-
-.slide--cover .slide__ig,
-.slide--cover .slide__web {
-  font-family: var(--deck-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--deck-mono-color);
-  text-decoration: none;
-  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
-  paint-order: stroke fill;
-  align-self: center;
-  line-height: 1;
-}
-
-.slide--cover .slide__ig {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: start; /* under R — tracks cluster left as type scales */
-}
-
-.slide--cover .slide__web {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  justify-self: end;
-  position: static;
-  transform: none;
-}
-
-.slide--cover .slide__ig:hover,
-.slide--cover .slide__web:hover {
-  opacity: 0.85;
 }
 
 /* —— Intro —— */
