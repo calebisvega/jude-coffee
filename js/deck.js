@@ -8,12 +8,13 @@
   var next = document.getElementById("deck-next");
   var count = document.getElementById("deck-count");
   var stage = document.getElementById("deck-stage");
+  var track = document.getElementById("deck-track");
   var total = slides.length;
   var index = 0;
   var startX = 0;
   var startY = 0;
 
-  if (!total || !dotsWrap || !prev || !next || !count || !stage) return;
+  if (!total || !dotsWrap || !prev || !next || !count || !stage || !track) return;
 
   for (var i = 0; i < total; i++) {
     var dot = document.createElement("button");
@@ -31,6 +32,7 @@
   }
 
   function sync() {
+    track.style.transform = "translate3d(" + -index * 100 + "%, 0, 0)";
     for (var i = 0; i < total; i++) {
       slides[i].classList.toggle("is-active", i === index);
       var d = dotsWrap.children[i];
@@ -40,6 +42,7 @@
       }
     }
     prev.disabled = index === 0;
+    prev.hidden = index === 0;
     next.disabled = index === total - 1;
     count.textContent = index + 1 + " / " + total;
   }
