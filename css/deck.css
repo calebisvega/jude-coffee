@@ -45,6 +45,9 @@
   --deck-how-step-type-size: clamp(1.25rem, 2.2vw, 1.65rem);
   --deck-how-step-sub-size: clamp(0.7rem, 1.05vw, 0.85rem);
   --deck-depth-photo-inset: var(--deck-page-margin);
+  --deck-review-quote-size: clamp(0.85rem, 1.35vw, 1.05rem);
+  --deck-review-name-size: clamp(0.9rem, 1.25vw, 1.05rem);
+  --deck-review-meta-size: clamp(0.72rem, 1.05vw, 0.82rem);
   --deck-gutter: clamp(1rem, 3.5vw, 2.5rem);
   --deck-safe-top: max(0.75rem, env(safe-area-inset-top));
   --deck-safe-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -514,7 +517,7 @@ img {
 .slide--reviews .quote p {
   margin: 0;
   font-family: var(--deck-mono);
-  font-size: clamp(0.68rem, 1.05vw, 0.82rem);
+  font-size: var(--deck-review-quote-size);
   line-height: 1.5;
   color: var(--deck-mono-color);
   -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
@@ -524,18 +527,18 @@ img {
 .slide--reviews .quote footer {
   margin-top: auto;
   font-family: var(--deck-sans);
-  font-size: 0.78rem;
+  font-size: var(--deck-review-name-size);
   font-weight: 400;
   letter-spacing: 0.01em;
 }
 
 .slide--reviews .quote footer span {
   display: block;
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
   font-family: var(--deck-mono);
   font-weight: 400;
   color: var(--deck-mono-color);
-  font-size: 0.62rem;
+  font-size: var(--deck-review-meta-size);
   -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
 }
