@@ -43,7 +43,6 @@
   --deck-intro-illus-width: 240px;
   --deck-intro-illus-shift-y: 0px;
   --deck-intro-bottom-anchor: var(--deck-page-margin);
-  --deck-how-title-size: clamp(1.85rem, 4.2vw, 2.85rem);
   --deck-depth-body-size: clamp(1.35rem, 2.3vw, 1.75rem);
   --deck-depth-pull-size: clamp(1.35rem, 2.35vw, 1.85rem);
   --deck-how-step-type-size: var(--deck-depth-body-size);
@@ -361,7 +360,8 @@ img {
 }
 
 .slide--how .slide__title {
-  font-size: var(--deck-how-title-size);
+  /* Same size as In Depth / shared slide titles */
+  font-size: var(--deck-intro-headline-size);
   flex: 0 0 auto;
 }
 
@@ -650,7 +650,7 @@ img {
 }
 
 .slide--cta .slide__lead {
-  margin: 4rem 0 0;
+  margin: 5.5rem 0 0;
   font-family: var(--deck-mono);
   font-size: var(--deck-cta-lead-size);
   line-height: 1.35;
@@ -704,14 +704,16 @@ img {
   margin-bottom: 0.35rem;
   font-family: var(--deck-sans);
   font-weight: 400;
-  font-size: var(--deck-cta-signoff-meta);
+  /* Match Caleb and David size */
+  font-size: 1em;
   color: var(--deck-fg);
   -webkit-text-stroke: 0;
 }
 
 .slide--cta .slide__meet a {
   font-family: var(--deck-mono);
-  font-size: 1em;
+  /* Match Co-Owners / CEO size */
+  font-size: var(--deck-cta-signoff-meta);
   color: var(--deck-mono-color);
   text-decoration: none;
   border-bottom: 1px solid rgba(245, 245, 240, 0.35);
