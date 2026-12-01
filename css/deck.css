@@ -27,8 +27,9 @@
   --deck-tagline: "Mabry Pro", system-ui, sans-serif;
   --deck-mono-stroke: 1pt;
   --deck-mono-color: #ffffff;
-  --deck-cover-logo-scale: 1.22;
-  --deck-cover-logo-width: min(118%, 42rem);
+  --deck-cover-logo-scale: 1.45;
+  --deck-cover-logo-width: min(128%, 46rem);
+  --deck-cover-logo-shift-x: 48px;
   --deck-cover-logo-shift-y: -18px;
   --deck-intro-headline-size: clamp(2rem, 4.5vw, 56px);
   --deck-intro-blurb-size: clamp(0.75rem, 1.1vw, 15px);
@@ -186,7 +187,7 @@ img {
   object-fit: contain;
   object-position: right top;
   align-self: end;
-  margin-right: -6%;
+  margin-right: var(--deck-cover-logo-shift-x);
   margin-top: var(--deck-cover-logo-shift-y);
   transform: scale(var(--deck-cover-logo-scale));
   transform-origin: right top;
