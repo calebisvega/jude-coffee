@@ -32,7 +32,7 @@
   --deck-cover-logo-shift-x: 48px;
   --deck-cover-logo-shift-y: -6px;
   --deck-cover-client-size: clamp(3.25rem, 8.5vw, 6.75rem);
-  --deck-cover-photo-inset: 95px;
+  --deck-cover-photo-inset: 30px;
   --deck-intro-headline-size: clamp(2.75rem, 7.2vw, 92px);
   --deck-intro-blurb-size: clamp(0.75rem, 1.1vw, 15px);
   --deck-intro-illus-width: 240px;
