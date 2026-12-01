@@ -34,6 +34,8 @@
   --deck-cover-logo-scale: 1; /* edge of e → (AT); dial down if needed */
   --deck-cover-logo-shift-y: 0px;
   --deck-cover-client-shift-y: 0px;
+  /* Optical: push caps down so the R sits on the photo bottom edge */
+  --deck-cover-client-baseline-nudge: 0.22em;
   --deck-cover-client-leading: 0.88;
   --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
@@ -213,11 +215,11 @@ img {
   align-items: flex-end;
   min-height: 0;
   overflow: hidden;
-  /* Top/bottom padding match photo inset so logo top + client bottom = photo edges */
+  /* Top matches photo; bottom pad leaves room for baseline nudge onto photo edge */
   padding:
     var(--deck-cover-photo-inset)
     clamp(1rem, 3.5vw, 2.5rem)
-    var(--deck-cover-photo-inset)
+    calc(var(--deck-cover-photo-inset) - 0.08em)
     clamp(0.85rem, 2.8vw, 2rem);
 }
 
@@ -267,8 +269,8 @@ img {
   line-height: var(--deck-cover-client-leading);
   text-transform: none;
   padding-bottom: 0;
-  /* Bottom of type sits on the photo bottom edge */
-  transform: none;
+  /* Nudge so the ink bottom of the R meets the photo bottom edge */
+  transform: translateY(var(--deck-cover-client-baseline-nudge));
 }
 
 .slide--cover .slide__client-at {
