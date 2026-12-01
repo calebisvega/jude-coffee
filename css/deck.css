@@ -44,7 +44,7 @@
   --deck-intro-illus-shift-y: 0px;
   --deck-intro-bottom-anchor: var(--deck-page-margin);
   --deck-depth-body-size: clamp(1.35rem, 2.3vw, 1.75rem);
-  --deck-depth-pull-size: clamp(1.35rem, 2.35vw, 1.85rem);
+  --deck-depth-pull-size: clamp(1.05rem, 1.7vw, 1.35rem);
   --deck-how-step-type-size: var(--deck-depth-body-size);
   --deck-how-step-sub-size: clamp(0.78rem, 1.15vw, 0.95rem);
   --deck-how-img-gap: 0.55rem;
@@ -366,24 +366,23 @@ img {
 }
 
 .slide--how .slide__steps {
-  /* Same content width + image gap as reviews strip; 3 landscape tiles */
+  /* Full width under title — left image edge aligns with “H” */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--deck-how-img-gap);
-  /* More air under header; sit body lower / bottom-weighted */
-  align-items: end;
+  align-items: start;
   flex: 1;
   min-height: 0;
   margin: 0;
-  margin-top: auto;
-  padding-top: clamp(2.75rem, 7vh, 5rem);
+  /* Images + titles sit higher under the header */
+  padding-top: clamp(1rem, 2.5vh, 1.75rem);
   width: 100%;
 }
 
 .slide--how .step {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 0.85rem;
   min-height: 0;
   width: 100%;
@@ -391,8 +390,8 @@ img {
 
 .slide--how .step img {
   width: 100%;
-  /* Landscape 5:4 — same aspect as reviews strip images */
-  aspect-ratio: 5 / 4;
+  /* Slightly taller landscape tiles → larger images */
+  aspect-ratio: 4 / 3;
   height: auto;
   object-fit: cover;
   object-position: center center;
@@ -665,27 +664,32 @@ img {
   white-space: nowrap;
 }
 
-.slide--cta .slide__signoff {
-  display: flex;
-  justify-content: space-between;
-  gap: 1.5rem;
-  align-items: end;
-  flex-wrap: wrap;
-}
-
-.slide--cta .slide__names,
 .slide--cta .slide__meet {
-  margin: 0;
+  margin: 1.15rem 0 0;
+  margin-left: auto;
+  width: max-content;
+  max-width: 100%;
+  text-align: right;
   font-family: var(--deck-sans);
   font-size: var(--deck-cta-signoff-size);
   font-weight: 400;
   line-height: 1.25;
 }
 
-.slide--cta .slide__meet {
-  text-align: right;
-  /* Swap vs left: Mabry label + GT America email (mirrors Caleb/David ↔ CEO) */
+.slide--cta .slide__signoff {
+  display: flex;
+  justify-content: flex-start;
+  gap: 1.5rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.slide--cta .slide__names {
+  margin: 0;
   font-family: var(--deck-sans);
+  font-size: var(--deck-cta-signoff-size);
+  font-weight: 400;
+  line-height: 1.25;
 }
 
 .slide--cta .slide__names span {
@@ -897,7 +901,7 @@ img {
   }
 
   .slide--how .step img {
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 4 / 3;
   }
 
   .slide--depth,
@@ -943,6 +947,7 @@ img {
   }
 
   .slide--cta .slide__meet {
+    margin-left: 0;
     text-align: left;
   }
 
