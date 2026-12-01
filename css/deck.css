@@ -151,25 +151,26 @@ img {
   flex-direction: column;
   justify-content: space-between;
   min-height: 0;
+  overflow: hidden;
   padding:
-    clamp(1.25rem, 4.5vh, 2.75rem)
-    clamp(1.25rem, 4vw, 3rem)
-    clamp(2.4rem, 5vh, 3.25rem)
-    clamp(1.1rem, 3.2vw, 2.35rem);
+    clamp(0.85rem, 3.2vh, 1.75rem)
+    clamp(1rem, 3.5vw, 2.5rem)
+    clamp(2.5rem, 5.5vh, 3.5rem)
+    clamp(0.85rem, 2.8vw, 2rem);
 }
 
 .slide--cover .slide__logo {
-  width: min(108%, 40rem);
+  width: min(128%, 52rem);
   max-width: none;
   height: auto;
-  max-height: none;
+  max-height: 58%;
   object-fit: contain;
   object-position: left top;
   align-self: start;
-  margin-left: -2%;
-  margin-top: -0.5rem;
-  /* Match PDF: oversized mark dominating the upper right panel */
-  transform: scale(1.08);
+  margin-left: -4%;
+  margin-top: -1.5%;
+  /* Match PDF: oversized mark filling upper right panel */
+  transform: scale(1.22);
   transform-origin: left top;
 }
 
@@ -177,22 +178,22 @@ img {
   margin: 0;
   margin-top: auto;
   font-family: var(--deck-sans);
-  font-size: clamp(1.55rem, 4.1vw, 3.15rem);
+  font-size: clamp(2rem, 5.6vw, 4.5rem);
   font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 0.98;
+  letter-spacing: -0.015em;
+  line-height: 0.95;
   text-transform: none;
-  max-width: 11ch;
-  padding-bottom: 0.35rem;
+  max-width: 12ch;
+  padding-bottom: 0.15rem;
 }
 
 .slide--cover .slide__client-at {
   display: block;
-  font-size: 0.38em;
+  font-size: 0.36em;
   font-weight: 400;
   letter-spacing: 0.04em;
   opacity: 0.85;
-  margin-bottom: 0.45em;
+  margin-bottom: 0.4em;
   text-transform: none;
 }
 
@@ -620,14 +621,15 @@ img {
   }
 
   .slide--cover .slide__logo {
-    width: min(100%, 18rem);
-    transform: none;
-    margin-left: 0;
+    width: min(115%, 22rem);
+    max-height: 42%;
+    transform: scale(1.08);
+    margin-left: -2%;
     margin-top: 0;
   }
 
   .slide--cover .slide__client {
-    font-size: clamp(1.55rem, 7.5vw, 2.25rem);
+    font-size: clamp(2rem, 9vw, 2.85rem);
     max-width: none;
   }
 
