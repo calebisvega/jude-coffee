@@ -43,16 +43,20 @@
   --deck-intro-illus-width: 240px;
   --deck-intro-illus-shift-y: 0px;
   --deck-intro-bottom-anchor: var(--deck-page-margin);
+  --deck-how-title-size: clamp(2.2rem, 5vw, 3.6rem);
   --deck-how-step-type-size: clamp(1.75rem, 3.3vw, 2.55rem);
   --deck-how-step-sub-size: clamp(0.85rem, 1.35vw, 1.05rem);
+  --deck-how-img-gap: 0.55rem;
   --deck-depth-photo-inset: var(--deck-page-margin);
-  --deck-depth-body-size: clamp(1.15rem, 1.95vw, 1.55rem);
-  --deck-depth-pull-size: clamp(1.4rem, 2.55vw, 1.95rem);
+  --deck-depth-body-size: clamp(0.95rem, 1.45vw, 1.15rem);
+  --deck-depth-pull-size: clamp(1.55rem, 2.9vw, 2.2rem);
   --deck-review-quote-size: clamp(0.85rem, 1.35vw, 1.05rem);
   --deck-review-name-size: clamp(1.05rem, 1.55vw, 1.3rem);
   --deck-review-meta-size: clamp(0.58rem, 0.9vw, 0.7rem);
+  --deck-review-quote-gap: clamp(1.75rem, 3.5vw, 3rem);
   --deck-cta-headline-size: clamp(3.6rem, 9vw, 118px);
-  --deck-cta-signoff-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  --deck-cta-lead-size: clamp(1.15rem, 1.85vw, 1.5rem);
+  --deck-cta-signoff-size: clamp(1.15rem, 1.75vw, 1.45rem);
   --deck-cta-signoff-meta: 0.72em;
   /* Same outer edge as cover photo inset on every slide */
   --deck-gutter: var(--deck-page-margin);
@@ -338,7 +342,7 @@ img {
   display: flex;
   flex-direction: column;
   gap: clamp(1.1rem, 2.8vh, 1.85rem);
-  /* Tighter side margins → larger squares; title H + first image share left edge */
+  /* Same side margin / content width as reviews strip */
   padding-left: var(--deck-page-margin);
   padding-right: var(--deck-page-margin);
 }
@@ -352,14 +356,17 @@ img {
   line-height: 1.02;
 }
 
+.slide--how .slide__title {
+  font-size: var(--deck-how-title-size);
+}
+
 .slide--how .slide__steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 2.2vw, 1.75rem);
+  gap: var(--deck-how-img-gap);
   align-items: start;
   flex: 1;
   min-height: 0;
-  /* First image left edge = title “H” left edge */
   margin: 0;
   width: 100%;
 }
@@ -373,7 +380,8 @@ img {
 
 .slide--how .step img {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  /* Landscape, matching reviews strip aspect */
+  aspect-ratio: 5 / 4;
   height: auto;
   object-fit: cover;
   object-position: center center;
@@ -396,13 +404,15 @@ img {
 
 .slide--how .step__sub {
   margin: 0;
-  font-family: var(--deck-sans);
+  font-family: var(--deck-mono);
   font-size: var(--deck-how-step-sub-size);
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   line-height: 1.4;
-  color: rgba(245, 245, 240, 0.78);
+  color: var(--deck-mono-color);
   text-transform: none;
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
+  paint-order: stroke fill;
 }
 
 /* —— In depth —— */
@@ -439,26 +449,37 @@ img {
 .slide--depth .slide__body {
   display: flex;
   flex-direction: column;
-  gap: clamp(1.15rem, 2.8vh, 2rem);
-  max-width: 36rem;
-  /* Title aligns with photo top */
+  height: 100%;
+  min-height: 0;
+  max-width: 34rem;
   padding-top: 0;
-  min-width: 0;
 }
 
 .slide--depth .slide__title {
   margin: 0;
+  flex: 0 0 auto;
 }
 
-.slide--depth .slide__body p {
+.slide--depth .slide__prose {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.65rem, 1.5vh, 1rem);
+  min-height: 0;
+  padding-bottom: 4vh;
+}
+
+.slide--depth .slide__prose p {
   margin: 0;
   font-size: var(--deck-depth-body-size);
-  line-height: 1.35;
+  line-height: 1.4;
   letter-spacing: -0.01em;
   color: rgba(245, 245, 240, 0.92);
 }
 
 .slide--depth .slide__pull {
+  margin: clamp(1.1rem, 3vh, 1.85rem) 0;
   font-family: var(--deck-mono);
   font-size: var(--deck-depth-pull-size);
   line-height: 1.28;
@@ -478,7 +499,7 @@ img {
 .slide--reviews .slide__strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.55rem;
+  gap: var(--deck-how-img-gap);
 }
 
 .slide--reviews .slide__strip img {
@@ -490,23 +511,30 @@ img {
 .slide--reviews .slide__quotes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.85rem, 2vw, 1.5rem);
+  gap: var(--deck-review-quote-gap);
   flex: 1;
   min-height: 0;
 }
 
 .slide--reviews .quote {
   position: relative;
-  padding: 0 0.35rem 0 0.85rem;
-  border-left: 1px solid var(--deck-line);
+  padding: 0;
+  border-left: 0;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
 }
 
-.slide--reviews .quote:first-child {
-  border-left: 0;
-  padding-left: 0;
+/* Divider centered in the gap between reviews */
+.slide--reviews .quote:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--deck-review-quote-gap) / -2);
+  width: 1px;
+  background: var(--deck-line);
+  transform: translateX(-50%);
 }
 
 .slide--reviews .quote p {
@@ -590,7 +618,7 @@ img {
 
 .slide--cta .slide__lead {
   margin: 0.85rem 0 0;
-  font-size: clamp(0.95rem, 1.5vw, 1.2rem);
+  font-size: var(--deck-cta-lead-size);
   line-height: 1.35;
   max-width: none;
   color: rgba(245, 245, 240, 0.88);
@@ -825,7 +853,7 @@ img {
   }
 
   .slide--how .step img {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 5 / 4;
   }
 
   .slide--depth,
@@ -883,16 +911,13 @@ img {
     gap: 1rem;
   }
 
-  .slide--reviews .quote,
-  .slide--reviews .quote:first-child {
-    border-left: 0;
-    border-top: 1px solid var(--deck-line);
-    padding: 0.85rem 0 0;
+  .slide--reviews .quote:not(:first-child)::before {
+    content: none;
   }
 
-  .slide--reviews .quote:first-child {
-    border-top: 0;
-    padding-top: 0;
+  .slide--reviews .quote:not(:first-child) {
+    border-top: 1px solid var(--deck-line);
+    padding-top: 0.85rem;
   }
 }
 
