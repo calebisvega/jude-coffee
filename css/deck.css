@@ -543,31 +543,28 @@ img {
 .slide--reviews .slide__quotes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--deck-review-quote-gap);
+  gap: 0;
   flex: 1;
   min-height: 0;
 }
 
 .slide--reviews .quote {
   position: relative;
-  padding: 0;
-  border-left: 0;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  /* Half-gap on each side of the divider → even space L/R */
+  padding: 0 calc(var(--deck-review-quote-gap) / 2);
+  border-left: 1px solid var(--deck-line);
 }
 
-/* Divider centered exactly in the gap between reviews */
-.slide--reviews .quote:not(:first-child)::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--deck-review-quote-gap) / -2);
-  width: 1px;
-  margin-left: -0.5px;
-  background: var(--deck-line);
-  pointer-events: none;
+.slide--reviews .quote:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.slide--reviews .quote:last-child {
+  padding-right: 0;
 }
 
 .slide--reviews .quote p {
@@ -650,7 +647,7 @@ img {
 }
 
 .slide--cta .slide__lead {
-  margin: 0.85rem 0 0;
+  margin: 1.65rem 0 0;
   font-family: var(--deck-mono);
   font-size: var(--deck-cta-lead-size);
   line-height: 1.35;
@@ -952,8 +949,10 @@ img {
     gap: 1rem;
   }
 
-  .slide--reviews .quote:not(:first-child)::before {
-    content: none;
+  .slide--reviews .quote {
+    border-left: 0;
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .slide--reviews .quote:not(:first-child) {
