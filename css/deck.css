@@ -27,10 +27,14 @@
   --deck-tagline: "Mabry Pro", system-ui, sans-serif;
   --deck-mono-stroke: 1pt;
   --deck-mono-color: #ffffff;
+  /* Shared page edges so slides feel cohesive with the cover inset */
+  --deck-page-margin: 15px;
+  --deck-footer-bottom: 15px;
+  --deck-footer-stack: 2.75rem;
   --deck-cover-logo-scale: 1.08;
   --deck-cover-logo-shift-y: -6px;
   --deck-cover-client-size: clamp(3.25rem, 8.5vw, 6.75rem);
-  --deck-cover-photo-inset: 15px;
+  --deck-cover-photo-inset: var(--deck-page-margin);
   --deck-intro-headline-size: clamp(2.5rem, 6.2vw, 78px);
   --deck-intro-blurb-size: clamp(1.05rem, 2.1vw, 28px);
   --deck-intro-illus-width: 240px;
@@ -95,7 +99,11 @@ img {
   opacity: 0;
   pointer-events: none;
   overflow: auto;
-  padding: var(--deck-gutter);
+  padding:
+    var(--deck-page-margin)
+    var(--deck-gutter)
+    calc(var(--deck-page-margin) + var(--deck-footer-stack))
+    var(--deck-gutter);
   transition: opacity 280ms ease;
 }
 
@@ -121,7 +129,7 @@ img {
   position: absolute;
   left: var(--deck-gutter);
   right: var(--deck-gutter);
-  bottom: clamp(0.65rem, 1.8vw, 1.1rem);
+  bottom: var(--deck-footer-bottom);
   display: flex;
   justify-content: space-between;
   gap: 1rem;
@@ -277,7 +285,7 @@ img {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
   grid-template-rows: 1fr auto;
   gap: clamp(1rem, 2.5vw, 2rem);
-  padding-bottom: 2.4rem;
+  padding-bottom: calc(var(--deck-page-margin) + 4.75rem);
 }
 
 .slide--intro .slide__photo {
@@ -311,13 +319,15 @@ img {
 }
 
 .slide--intro .slide__blurb {
-  grid-column: 1;
-  grid-row: 2;
+  position: absolute;
+  left: var(--deck-gutter);
+  bottom: calc(var(--deck-footer-bottom) + 1.35rem);
   margin: 0;
+  z-index: 1;
   font-family: var(--deck-mono);
   font-size: var(--deck-intro-blurb-size);
-  line-height: 1.4;
-  max-width: none;
+  line-height: 1.35;
+  max-width: min(42ch, 70%);
   color: var(--deck-mono-color);
   -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
@@ -335,7 +345,7 @@ img {
   align-self: end;
   width: var(--deck-intro-illus-width);
   max-width: 100%;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.25rem;
   transform: translateY(var(--deck-intro-illus-shift-y));
 }
 
@@ -344,7 +354,6 @@ img {
   display: flex;
   flex-direction: column;
   gap: clamp(1rem, 2.5vh, 1.75rem);
-  padding-bottom: 2.4rem;
 }
 
 .slide__title {
@@ -399,7 +408,6 @@ img {
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
   gap: clamp(1.25rem, 3.5vw, 3rem);
   align-items: center;
-  padding-bottom: 2.4rem;
 }
 
 .slide--depth .slide__photo {
@@ -429,7 +437,6 @@ img {
   display: flex;
   flex-direction: column;
   gap: clamp(0.9rem, 2vh, 1.4rem);
-  padding-bottom: 2.4rem;
 }
 
 .slide--reviews .slide__strip {
@@ -501,7 +508,6 @@ img {
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
   gap: clamp(1.25rem, 3.5vw, 3rem);
   align-items: stretch;
-  padding-bottom: 2.4rem;
 }
 
 .slide--cta .slide__photo {
@@ -719,7 +725,8 @@ img {
 
   .slide--intro {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto;
+    padding-bottom: calc(var(--deck-page-margin) + 5.5rem);
   }
 
   .slide--intro .slide__photo {
@@ -742,8 +749,8 @@ img {
   }
 
   .slide--intro .slide__blurb {
-    grid-column: 1;
-    grid-row: 3;
+    left: var(--deck-page-margin);
+    right: var(--deck-page-margin);
     max-width: none;
   }
 
@@ -753,10 +760,10 @@ img {
 
   .slide--intro .slide__illus {
     grid-column: 1;
-    grid-row: 4;
+    grid-row: 3;
     justify-self: end;
     width: min(58%, 180px);
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.25rem;
     transform: translateY(-32px);
   }
 
