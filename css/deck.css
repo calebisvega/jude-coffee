@@ -38,8 +38,6 @@
   --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
   --deck-cover-photo-zoom: 1.14;
-  /* Fixed brand column so photo can widen without moving type */
-  --deck-cover-brand-width: clamp(18rem, 42vw, 30rem);
   --deck-intro-headline-size: clamp(3rem, 7.5vw, 96px);
   --deck-intro-blurb-size: clamp(0.9rem, 1.55vw, 1.15rem);
   --deck-intro-illus-width: 240px;
@@ -161,24 +159,24 @@ img {
 
 /* —— Cover —— */
 .slide--cover {
-  position: relative;
-  display: block;
+  display: grid;
+  /* Subtle bump from 0.36 — type column stays dominant so Regional Health holds */
+  grid-template-columns: minmax(0, 0.38fr) minmax(0, 0.62fr);
+  gap: 0;
+  align-items: stretch;
   padding: 0;
-  /* Brand type stays put; photo width dials independently */
   overflow: visible;
 }
 
 .slide--cover .slide__photo-frame {
-  position: absolute;
-  left: var(--deck-cover-photo-inset);
-  top: var(--deck-cover-photo-inset);
-  bottom: var(--deck-cover-photo-inset);
-  /* Wider photo; stops at brand column so type doesn’t move */
-  right: var(--deck-cover-brand-width);
-  width: auto;
-  height: auto;
-  margin: 0;
+  min-height: 0;
   box-sizing: border-box;
+  /* Left inset + right gutter both = edge margin */
+  width: calc(100% - (2 * var(--deck-cover-photo-inset)));
+  height: calc(100% - (2 * var(--deck-cover-photo-inset)));
+  margin-top: var(--deck-cover-photo-inset);
+  margin-left: var(--deck-cover-photo-inset);
+  align-self: start;
   overflow: hidden;
   border-radius: 0;
 }
@@ -193,19 +191,13 @@ img {
 }
 
 .slide--cover .slide__brand {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: var(--deck-cover-brand-width);
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   min-height: 0;
-  box-sizing: border-box;
-  /* Visible so Regional’s g can hang past the baseline without clipping */
   overflow: visible;
-  /* Left pad = edge margin between photo and type; right pad = screen edge */
+  /* Equal inset: R ↔ screen edge mirrors photo ↔ brand gutter */
   padding: var(--deck-cover-photo-inset);
 }
 
@@ -803,25 +795,20 @@ img {
 
 @media (max-width: 820px) {
   .slide--cover {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 42%) minmax(0, 1fr);
+    gap: 0;
   }
 
   .slide--cover .slide__photo-frame {
-    position: relative;
-    left: auto;
-    top: auto;
-    right: auto;
-    bottom: auto;
     width: calc(100% - (2 * var(--deck-cover-photo-inset)));
-    height: min(42vh, 20rem);
-    margin: var(--deck-cover-photo-inset) var(--deck-cover-photo-inset) 0;
+    height: calc(100% - var(--deck-cover-photo-inset));
+    margin-top: var(--deck-cover-photo-inset);
+    margin-left: var(--deck-cover-photo-inset);
     max-height: none;
   }
 
   .slide--cover .slide__brand {
-    position: relative;
-    width: 100%;
     padding: 1.1rem var(--deck-cover-photo-inset) var(--deck-cover-photo-inset);
   }
 
