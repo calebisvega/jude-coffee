@@ -33,6 +33,7 @@
   --deck-footer-stack: 2.75rem;
   --deck-cover-logo-scale: 1; /* edge of e → (AT); dial down if needed */
   --deck-cover-logo-shift-y: 0px;
+  --deck-cover-client-shift-y: 28px;
   --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
   --deck-intro-headline-size: clamp(3rem, 7.5vw, 96px);
@@ -243,6 +244,7 @@ img {
   line-height: 0.95;
   text-transform: none;
   padding-bottom: 0;
+  transform: translateY(var(--deck-cover-client-shift-y));
 }
 
 .slide--cover .slide__client-at {
