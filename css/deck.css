@@ -1054,7 +1054,7 @@ img {
 
   .slide--depth .slide__pull {
     /* Mobile only — way smaller than Mabry body */
-    font-size: 10px;
+    font-size: 8px;
   }
 
   /* Drop trailing body block to avoid cramped overlap */
