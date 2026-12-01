@@ -29,8 +29,6 @@
   --deck-mono-color: #ffffff;
   /* Shared page edges so slides feel cohesive with the cover inset */
   --deck-page-margin: 15px;
-  --deck-footer-bottom: 15px;
-  --deck-footer-stack: 2.75rem;
   --deck-cover-logo-scale: 1; /* edge of e → (AT); dial down if needed */
   --deck-cover-logo-shift-y: 0px;
   --deck-cover-client-shift-y: 0px;
@@ -44,14 +42,16 @@
   --deck-intro-blurb-size: clamp(1.05rem, 1.9vw, 26px);
   --deck-intro-illus-width: 240px;
   --deck-intro-illus-shift-y: 0px;
-  --deck-intro-bottom-anchor: calc(var(--deck-footer-bottom) + 1.35rem);
-  --deck-how-step-type-size: clamp(1.45rem, 2.7vw, 2.05rem);
+  --deck-intro-bottom-anchor: var(--deck-page-margin);
+  --deck-how-step-type-size: clamp(1.75rem, 3.3vw, 2.55rem);
   --deck-how-step-sub-size: clamp(0.85rem, 1.35vw, 1.05rem);
   --deck-depth-photo-inset: var(--deck-page-margin);
+  --deck-depth-body-size: clamp(1.15rem, 1.95vw, 1.55rem);
+  --deck-depth-pull-size: clamp(1.4rem, 2.55vw, 1.95rem);
   --deck-review-quote-size: clamp(0.85rem, 1.35vw, 1.05rem);
   --deck-review-name-size: clamp(1.05rem, 1.55vw, 1.3rem);
   --deck-review-meta-size: clamp(0.58rem, 0.9vw, 0.7rem);
-  --deck-depth-pull-size: clamp(1.15rem, 2vw, 1.55rem);
+  --deck-cta-headline-size: clamp(3.6rem, 9vw, 118px);
   --deck-cta-signoff-size: clamp(0.95rem, 1.4vw, 1.15rem);
   --deck-cta-signoff-meta: 0.72em;
   /* Same outer edge as cover photo inset on every slide */
@@ -134,11 +134,7 @@ img {
   height: 100%;
   min-width: 0;
   overflow: auto;
-  padding:
-    var(--deck-page-margin)
-    var(--deck-gutter)
-    calc(var(--deck-page-margin) + var(--deck-footer-stack))
-    var(--deck-gutter);
+  padding: var(--deck-page-margin);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -152,35 +148,6 @@ img {
   color: var(--deck-mono-color);
   -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
-}
-
-.slide__footer {
-  position: absolute;
-  left: var(--deck-gutter);
-  right: var(--deck-gutter);
-  bottom: var(--deck-footer-bottom);
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-family: var(--deck-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--deck-mono-color);
-  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
-  paint-order: stroke fill;
-  pointer-events: none;
-}
-
-.slide__footer a {
-  color: inherit;
-  text-decoration: none;
-  pointer-events: auto;
-}
-
-.slide__footer a:hover {
-  color: var(--deck-mono-color);
-  opacity: 0.85;
 }
 
 /* —— Cover —— */
@@ -297,7 +264,7 @@ img {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
   grid-template-rows: 1fr auto;
   gap: clamp(1rem, 2.5vw, 2rem);
-  padding-bottom: calc(var(--deck-page-margin) + 4.75rem);
+  padding-bottom: calc(var(--deck-page-margin) + 3.75rem);
 }
 
 .slide--intro .slide__photo {
@@ -419,8 +386,8 @@ img {
   font-family: var(--deck-sans);
   font-size: var(--deck-how-step-type-size);
   font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
 }
 
 .slide--how .step__sub {
@@ -439,22 +406,22 @@ img {
   display: grid;
   grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
   gap: clamp(1.25rem, 3.5vw, 3rem);
-  align-items: start;
+  align-items: stretch;
   padding:
     var(--deck-depth-photo-inset)
     var(--deck-gutter)
-    calc(var(--deck-depth-photo-inset) + var(--deck-footer-stack))
+    var(--deck-depth-photo-inset)
     0;
 }
 
 .slide--depth .slide__photo-frame {
   width: 100%;
-  height: calc(100% - var(--deck-depth-photo-inset));
-  max-height: min(78vh, 38rem);
+  height: 100%;
   margin-left: var(--deck-depth-photo-inset);
   overflow: hidden;
   justify-self: start;
-  align-self: start;
+  align-self: stretch;
+  min-height: 0;
 }
 
 .slide--depth .slide__photo {
@@ -468,9 +435,9 @@ img {
 .slide--depth .slide__body {
   display: flex;
   flex-direction: column;
-  gap: clamp(1rem, 2.5vh, 1.75rem);
-  max-width: 34rem;
-  /* Title aligns with photo top (photo has no top inset; body starts at page top padding = inset) */
+  gap: clamp(1.15rem, 2.8vh, 2rem);
+  max-width: 36rem;
+  /* Title aligns with photo top */
   padding-top: 0;
   min-width: 0;
 }
@@ -481,8 +448,8 @@ img {
 
 .slide--depth .slide__body p {
   margin: 0;
-  font-size: clamp(0.95rem, 1.55vw, 1.2rem);
-  line-height: 1.4;
+  font-size: var(--deck-depth-body-size);
+  line-height: 1.35;
   letter-spacing: -0.01em;
   color: rgba(245, 245, 240, 0.92);
 }
@@ -490,7 +457,7 @@ img {
 .slide--depth .slide__pull {
   font-family: var(--deck-mono);
   font-size: var(--deck-depth-pull-size);
-  line-height: 1.35;
+  line-height: 1.28;
   letter-spacing: 0.01em;
   color: var(--deck-mono-color);
   -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
@@ -573,13 +540,24 @@ img {
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
   gap: clamp(1.25rem, 3.5vw, 3rem);
   align-items: stretch;
+  padding-left: 0;
+}
+
+.slide--cta .slide__photo-frame {
+  width: 100%;
+  height: 100%;
+  margin-left: var(--deck-page-margin);
+  overflow: hidden;
+  min-height: 0;
+  align-self: stretch;
 }
 
 .slide--cta .slide__photo {
   width: 100%;
   height: 100%;
-  max-height: min(78vh, 38rem);
   object-fit: cover;
+  object-position: center center;
+  display: block;
 }
 
 .slide--cta .slide__panel {
@@ -587,16 +565,17 @@ img {
   flex-direction: column;
   justify-content: space-between;
   min-height: 0;
-  padding: clamp(0.5rem, 2vh, 1.5rem) 0 1.75rem;
+  /* Top of W aligns with top of image */
+  padding: 0;
 }
 
 .slide--cta .slide__headline {
   margin: 0;
   font-family: var(--deck-sans);
-  font-size: var(--deck-intro-headline-size);
+  font-size: var(--deck-cta-headline-size);
   font-weight: 400;
-  letter-spacing: -0.025em;
-  line-height: 1.02;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
   max-width: none;
 }
 
@@ -851,14 +830,13 @@ img {
     gap: 1rem;
   }
 
-  .slide--depth {
-    padding:
-      var(--deck-depth-photo-inset)
-      var(--deck-depth-photo-inset)
-      calc(var(--deck-depth-photo-inset) + var(--deck-footer-stack));
+  .slide--depth,
+  .slide--cta {
+    padding: var(--deck-page-margin);
   }
 
-  .slide--depth .slide__photo-frame {
+  .slide--depth .slide__photo-frame,
+  .slide--cta .slide__photo-frame {
     margin-left: 0;
     height: auto;
     max-height: 32vh;
@@ -871,7 +849,7 @@ img {
   }
 
   .slide--cta .slide__panel {
-    padding: 0 0 1.5rem;
+    padding: 0;
     gap: 1.5rem;
   }
 
