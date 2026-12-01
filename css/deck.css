@@ -27,6 +27,13 @@
   --deck-tagline: "Mabry Pro", system-ui, sans-serif;
   --deck-mono-stroke: 1pt;
   --deck-mono-color: #ffffff;
+  --deck-cover-logo-scale: 1.12;
+  --deck-cover-logo-width: min(118%, 42rem);
+  --deck-cover-logo-shift-y: -28px;
+  --deck-intro-headline-size: clamp(2rem, 4.5vw, 56px);
+  --deck-intro-blurb-size: clamp(0.75rem, 1.1vw, 15px);
+  --deck-intro-illus-width: 240px;
+  --deck-intro-illus-shift-y: -56px;
   --deck-gutter: clamp(1rem, 3.5vw, 2.5rem);
   --deck-safe-top: max(0.75rem, env(safe-area-inset-top));
   --deck-safe-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -172,17 +179,16 @@ img {
 }
 
 .slide--cover .slide__logo {
-  width: min(145%, 58rem);
+  width: var(--deck-cover-logo-width);
   max-width: none;
   height: auto;
-  max-height: 68%;
+  max-height: 52%;
   object-fit: contain;
   object-position: right top;
   align-self: end;
-  margin-right: -8%;
-  margin-top: -2%;
-  /* Oversized mark pushed right to fill the panel */
-  transform: scale(1.38);
+  margin-right: -6%;
+  margin-top: var(--deck-cover-logo-shift-y);
+  transform: scale(var(--deck-cover-logo-scale));
   transform-origin: right top;
 }
 
@@ -243,11 +249,11 @@ img {
 .slide--intro .slide__headline {
   margin: 0;
   font-family: var(--deck-sans);
-  font-size: clamp(1.55rem, 3.6vw, 2.85rem);
+  font-size: var(--deck-intro-headline-size);
   font-weight: 400;
   letter-spacing: -0.02em;
-  line-height: 1.08;
-  max-width: 14ch;
+  line-height: 1.06;
+  max-width: 13ch;
 }
 
 .slide--intro .slide__blurb {
@@ -255,9 +261,9 @@ img {
   grid-row: 2;
   margin: 0;
   font-family: var(--deck-mono);
-  font-size: clamp(0.72rem, 1.15vw, 0.9rem);
-  line-height: 1.45;
-  max-width: 34ch;
+  font-size: var(--deck-intro-blurb-size);
+  line-height: 1.4;
+  max-width: 42ch;
   color: var(--deck-mono-color);
   -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
@@ -268,9 +274,10 @@ img {
   grid-row: 2;
   justify-self: end;
   align-self: end;
-  width: min(100%, 22rem);
-  margin-bottom: 1.75rem;
-  transform: translateY(-1.25rem);
+  width: var(--deck-intro-illus-width);
+  max-width: 100%;
+  margin-bottom: 1.25rem;
+  transform: translateY(var(--deck-intro-illus-shift-y));
 }
 
 /* —— How it works —— */
@@ -628,15 +635,15 @@ img {
   }
 
   .slide--cover .slide__logo {
-    width: min(125%, 24rem);
-    max-height: 48%;
+    width: min(110%, 20rem);
+    max-height: 40%;
     object-position: right top;
     align-self: end;
-    transform: scale(1.18);
+    transform: scale(1.05);
     transform-origin: right top;
-    margin-right: -6%;
+    margin-right: -4%;
     margin-left: 0;
-    margin-top: 0;
+    margin-top: -16px;
   }
 
   .slide--cover .slide__client {
@@ -679,9 +686,9 @@ img {
     grid-column: 1;
     grid-row: 4;
     justify-self: end;
-    width: min(78%, 18rem);
-    margin-bottom: 1.5rem;
-    transform: translateY(-0.75rem);
+    width: min(58%, 180px);
+    margin-bottom: 1.25rem;
+    transform: translateY(-32px);
   }
 
   .slide--how .slide__steps {
