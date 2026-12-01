@@ -31,9 +31,9 @@
   --deck-page-margin: 15px;
   --deck-footer-bottom: 15px;
   --deck-footer-stack: 2.75rem;
-  --deck-cover-logo-scale: 1.08;
+  --deck-cover-logo-scale: 1;
   --deck-cover-logo-shift-y: -6px;
-  --deck-cover-client-size: clamp(3.25rem, 8.5vw, 6.75rem);
+  --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
   --deck-intro-headline-size: clamp(2.5rem, 6.2vw, 78px);
   --deck-intro-blurb-size: clamp(1.05rem, 2.1vw, 28px);
@@ -180,28 +180,36 @@ img {
 
 .slide--cover .slide__brand {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  grid-template-rows: 1fr auto;
+  align-items: end;
   min-height: 0;
   overflow: hidden;
   padding:
     clamp(0.85rem, 3.2vh, 1.75rem)
     clamp(1rem, 3.5vw, 2.5rem)
-    clamp(2.5rem, 5.5vh, 3.5rem)
+    var(--deck-cover-photo-inset)
     clamp(0.85rem, 2.8vw, 2rem);
+  column-gap: 0;
+  row-gap: 0.85rem;
 }
 
-/* Logo + Lakeland share one column: left edge = R in Regional */
+/*
+  Cluster width = Lakeland type (max-content).
+  Logo fills that width → J above R, e above (AT).
+  Scaling client size widens the cluster; logo + @judeforall left edge follow.
+*/
 .slide--cover .slide__cluster {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  align-self: flex-end;
+  align-self: stretch;
   width: max-content;
   max-width: 100%;
   min-height: 0;
-  flex: 1;
-  margin-left: auto;
 }
 
 .slide--cover .slide__logo {
@@ -214,13 +222,6 @@ img {
   margin-top: var(--deck-cover-logo-shift-y);
   transform: scale(var(--deck-cover-logo-scale));
   transform-origin: left top;
-}
-
-.slide--cover .slide__cluster-end {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.85rem;
 }
 
 .slide--cover .slide__client {
@@ -260,18 +261,22 @@ img {
   text-decoration: none;
   -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
+  align-self: center;
+  line-height: 1;
 }
 
 .slide--cover .slide__ig {
-  display: block;
-  /* Sits under the R in Regional (cluster left edge) */
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start; /* under R — tracks cluster left as type scales */
 }
 
 .slide--cover .slide__web {
-  position: absolute;
-  right: clamp(1.25rem, 4vw, 3rem);
-  bottom: var(--deck-cover-photo-inset);
-  transform: translateY(50%);
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: end;
+  position: static;
+  transform: none;
 }
 
 .slide--cover .slide__ig:hover,
@@ -700,27 +705,20 @@ img {
   }
 
   .slide--cover .slide__brand {
-    padding: 1.1rem 1.15rem 2.4rem;
+    padding: 1.1rem 1.15rem var(--deck-cover-photo-inset);
   }
 
   .slide--cover .slide__cluster {
-    width: min(100%, 20rem);
+    width: min(100%, 22rem);
   }
 
   .slide--cover .slide__logo {
     max-height: 40%;
-    object-position: left top;
-    transform: scale(1.05);
-    transform-origin: left top;
     margin-top: -16px;
   }
 
   .slide--cover .slide__client {
-    font-size: clamp(2.75rem, 11vw, 3.75rem);
-  }
-
-  .slide--cover .slide__web {
-    right: 1.15rem;
+    font-size: clamp(2.85rem, 11vw, 3.9rem);
   }
 
   .slide--intro {
