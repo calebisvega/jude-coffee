@@ -398,11 +398,32 @@ img {
   object-position: center center;
 }
 
-.slide--how .step p {
+.slide--how .step figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.slide--how .step__title {
   margin: 0;
+  font-family: var(--deck-sans);
   font-size: var(--deck-how-step-type-size);
   font-weight: 500;
   letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.slide--how .step__sub {
+  margin: 0;
+  font-family: var(--deck-mono);
+  font-size: clamp(0.62rem, 1.05vw, 0.78rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: var(--deck-mono-color);
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
+  paint-order: stroke fill;
+  text-transform: none;
 }
 
 /* —— In depth —— */
