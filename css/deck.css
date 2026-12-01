@@ -25,7 +25,8 @@
   --deck-mono: "GT America Mono", ui-monospace, monospace;
   --deck-sans: "Mabry Pro", system-ui, sans-serif;
   --deck-tagline: "Mabry Pro", system-ui, sans-serif;
-  --deck-mono-stroke: 2pt;
+  --deck-mono-stroke: 1pt;
+  --deck-mono-color: #ffffff;
   --deck-gutter: clamp(1rem, 3.5vw, 2.5rem);
   --deck-safe-top: max(0.75rem, env(safe-area-inset-top));
   --deck-safe-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -103,7 +104,8 @@ img {
 
 .deck-mono {
   font-family: var(--deck-mono);
-  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  color: var(--deck-mono-color);
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
 }
 
@@ -119,8 +121,8 @@ img {
   font-size: 0.58rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(245, 245, 240, 0.72);
-  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  color: var(--deck-mono-color);
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
   pointer-events: none;
 }
@@ -132,7 +134,8 @@ img {
 }
 
 .slide__footer a:hover {
-  color: var(--deck-fg);
+  color: var(--deck-mono-color);
+  opacity: 0.85;
 }
 
 /* —— Cover —— */
@@ -169,18 +172,18 @@ img {
 }
 
 .slide--cover .slide__logo {
-  width: min(128%, 52rem);
+  width: min(145%, 58rem);
   max-width: none;
   height: auto;
-  max-height: 58%;
+  max-height: 68%;
   object-fit: contain;
-  object-position: left top;
-  align-self: start;
-  margin-left: -4%;
-  margin-top: -1.5%;
-  /* Match PDF: oversized mark filling upper right panel */
-  transform: scale(1.22);
-  transform-origin: left top;
+  object-position: right top;
+  align-self: end;
+  margin-right: -8%;
+  margin-top: -2%;
+  /* Oversized mark pushed right to fill the panel */
+  transform: scale(1.38);
+  transform-origin: right top;
 }
 
 .slide--cover .slide__client {
@@ -255,8 +258,8 @@ img {
   font-size: clamp(0.72rem, 1.15vw, 0.9rem);
   line-height: 1.45;
   max-width: 34ch;
-  color: rgba(245, 245, 240, 0.88);
-  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  color: var(--deck-mono-color);
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
 }
 
@@ -265,8 +268,9 @@ img {
   grid-row: 2;
   justify-self: end;
   align-self: end;
-  width: min(100%, 16rem);
-  margin-bottom: 0.4rem;
+  width: min(100%, 22rem);
+  margin-bottom: 1.75rem;
+  transform: translateY(-1.25rem);
 }
 
 /* —— How it works —— */
@@ -401,8 +405,8 @@ img {
   font-family: var(--deck-mono);
   font-size: clamp(0.68rem, 1.05vw, 0.82rem);
   line-height: 1.5;
-  color: rgba(245, 245, 240, 0.9);
-  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  color: var(--deck-mono-color);
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
 }
 
@@ -419,9 +423,9 @@ img {
   margin-top: 0.2rem;
   font-family: var(--deck-mono);
   font-weight: 400;
-  color: var(--deck-muted);
+  color: var(--deck-mono-color);
   font-size: 0.62rem;
-  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
 }
 
@@ -488,9 +492,9 @@ img {
   font-family: var(--deck-mono);
   font-weight: 400;
   font-size: 0.72em;
-  color: var(--deck-muted);
+  color: var(--deck-mono-color);
   margin-top: 0.35rem;
-  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
 }
 
@@ -504,10 +508,10 @@ img {
 .slide--cta .slide__meet span {
   display: block;
   font-family: var(--deck-mono);
-  color: var(--deck-muted);
+  color: var(--deck-mono-color);
   font-size: 0.72em;
   margin-bottom: 0.35rem;
-  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
 }
 
@@ -599,11 +603,11 @@ img {
   font-family: var(--deck-mono);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
-  color: var(--deck-muted);
+  color: var(--deck-mono-color);
   font-variant-numeric: tabular-nums;
   min-width: 2.8rem;
   text-align: left;
-  -webkit-text-stroke: var(--deck-mono-stroke) currentColor;
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
   paint-order: stroke fill;
 }
 
@@ -624,10 +628,14 @@ img {
   }
 
   .slide--cover .slide__logo {
-    width: min(115%, 22rem);
-    max-height: 42%;
-    transform: scale(1.08);
-    margin-left: -2%;
+    width: min(125%, 24rem);
+    max-height: 48%;
+    object-position: right top;
+    align-self: end;
+    transform: scale(1.18);
+    transform-origin: right top;
+    margin-right: -6%;
+    margin-left: 0;
     margin-top: 0;
   }
 
@@ -670,9 +678,10 @@ img {
   .slide--intro .slide__illus {
     grid-column: 1;
     grid-row: 4;
-    justify-self: start;
-    width: min(70%, 14rem);
-    margin-bottom: 1.25rem;
+    justify-self: end;
+    width: min(78%, 18rem);
+    margin-bottom: 1.5rem;
+    transform: translateY(-0.75rem);
   }
 
   .slide--how .slide__steps {
