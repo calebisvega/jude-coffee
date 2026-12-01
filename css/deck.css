@@ -32,13 +32,14 @@
   --deck-footer-bottom: 15px;
   --deck-footer-stack: 2.75rem;
   --deck-cover-logo-scale: 1;
-  --deck-cover-logo-shift-y: -6px;
+  --deck-cover-logo-shift-y: 0px;
   --deck-cover-client-size: clamp(4rem, 10.5vw, 8rem);
   --deck-cover-photo-inset: var(--deck-page-margin);
-  --deck-intro-headline-size: clamp(2.5rem, 6.2vw, 78px);
-  --deck-intro-blurb-size: clamp(1.05rem, 2.1vw, 28px);
+  --deck-intro-headline-size: clamp(3rem, 7.5vw, 96px);
+  --deck-intro-blurb-size: clamp(0.8rem, 1.35vw, 18px);
   --deck-intro-illus-width: 240px;
-  --deck-intro-illus-shift-y: -56px;
+  --deck-intro-illus-shift-y: 0px;
+  --deck-how-step-type-size: clamp(1rem, 1.7vw, 1.25rem);
   --deck-gutter: clamp(1rem, 3.5vw, 2.5rem);
   --deck-safe-top: max(0.75rem, env(safe-area-inset-top));
   --deck-safe-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -186,8 +187,9 @@ img {
   align-items: end;
   min-height: 0;
   overflow: hidden;
+  /* Top padding matches photo inset so logo top = photo top edge */
   padding:
-    clamp(0.85rem, 3.2vh, 1.75rem)
+    var(--deck-cover-photo-inset)
     clamp(1rem, 3.5vw, 2.5rem)
     var(--deck-cover-photo-inset)
     clamp(0.85rem, 2.8vw, 2rem);
@@ -213,10 +215,11 @@ img {
 }
 
 .slide--cover .slide__logo {
+  /* Full cluster width → e sits above (AT); top locked to photo top edge */
   width: 100%;
   max-width: none;
   height: auto;
-  max-height: 52%;
+  max-height: none;
   object-fit: contain;
   object-position: left top;
   margin-top: var(--deck-cover-logo-shift-y);
@@ -344,14 +347,15 @@ img {
 }
 
 .slide--intro .slide__illus {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: end;
-  align-self: end;
+  /* Bottom aligns with period after "guests." (same baseline as blurb) */
+  position: absolute;
+  right: var(--deck-gutter);
+  bottom: calc(var(--deck-footer-bottom) + 1.35rem);
   width: var(--deck-intro-illus-width);
-  max-width: 100%;
-  margin-bottom: 0.25rem;
+  max-width: 42%;
+  margin: 0;
   transform: translateY(var(--deck-intro-illus-shift-y));
+  z-index: 1;
 }
 
 /* —— How it works —— */
@@ -386,23 +390,17 @@ img {
   min-height: 0;
 }
 
-.slide--how .step:nth-child(2) {
-  margin-top: clamp(0.5rem, 4vh, 2.5rem);
-}
-
-.slide--how .step:nth-child(3) {
-  margin-top: clamp(1rem, 8vh, 5rem);
-}
-
 .slide--how .step img {
   width: 100%;
   aspect-ratio: 4 / 5;
+  height: auto;
   object-fit: cover;
+  object-position: center center;
 }
 
 .slide--how .step p {
   margin: 0;
-  font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+  font-size: var(--deck-how-step-type-size);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -757,22 +755,13 @@ img {
   }
 
   .slide--intro .slide__illus {
-    grid-column: 1;
-    grid-row: 3;
-    justify-self: end;
-    width: min(58%, 180px);
-    margin-bottom: 0.25rem;
-    transform: translateY(-32px);
+    width: min(48%, 160px);
+    right: var(--deck-page-margin);
   }
 
   .slide--how .slide__steps {
     grid-template-columns: 1fr;
     gap: 1.1rem;
-  }
-
-  .slide--how .step:nth-child(2),
-  .slide--how .step:nth-child(3) {
-    margin-top: 0;
   }
 
   .slide--how .step {
