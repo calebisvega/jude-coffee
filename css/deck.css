@@ -44,10 +44,10 @@
   --deck-intro-illus-shift-y: 0px;
   --deck-intro-bottom-anchor: var(--deck-page-margin);
   --deck-depth-body-size: clamp(1.35rem, 2.3vw, 1.75rem);
-  --deck-depth-pull-size: clamp(1.05rem, 1.7vw, 1.35rem);
+  --deck-depth-pull-size: clamp(0.9rem, 1.4vw, 1.15rem);
   --deck-how-step-type-size: var(--deck-depth-body-size);
   --deck-how-step-sub-size: clamp(0.78rem, 1.15vw, 0.95rem);
-  --deck-how-img-gap: 0.55rem;
+  --deck-how-img-gap: 0.45rem;
   --deck-depth-photo-inset: var(--deck-page-margin);
   --deck-review-quote-size: clamp(0.85rem, 1.35vw, 1.05rem);
   --deck-review-name-size: clamp(1.05rem, 1.55vw, 1.3rem);
@@ -345,7 +345,7 @@ img {
   display: flex;
   flex-direction: column;
   gap: 0;
-  /* Equal L/R image margins (match screen edge) */
+  /* One side margin — first image left edge = title “H” = page margin */
   padding: var(--deck-page-margin);
   box-sizing: border-box;
 }
@@ -363,10 +363,13 @@ img {
   /* Same size as In Depth / shared slide titles */
   font-size: var(--deck-intro-headline-size);
   flex: 0 0 auto;
+  width: 100%;
+  margin-left: 0;
+  padding-left: 0;
 }
 
 .slide--how .slide__steps {
-  /* Full width under title — left image edge aligns with “H” */
+  /* Flush with title — first image left edge = side margin / “H” */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--deck-how-img-gap);
@@ -374,8 +377,7 @@ img {
   flex: 1;
   min-height: 0;
   margin: 0;
-  /* Images + titles sit higher under the header */
-  padding-top: clamp(1rem, 2.5vh, 1.75rem);
+  padding: clamp(0.85rem, 2vh, 1.35rem) 0 0;
   width: 100%;
 }
 
@@ -386,13 +388,16 @@ img {
   gap: 0.85rem;
   min-height: 0;
   width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 .slide--how .step img {
   width: 100%;
-  /* Slightly taller landscape tiles → larger images */
-  aspect-ratio: 4 / 3;
+  /* Larger tiles */
+  aspect-ratio: 5 / 4;
   height: auto;
+  min-height: clamp(11rem, 28vh, 18rem);
   object-fit: cover;
   object-position: center center;
 }
@@ -410,6 +415,10 @@ img {
   font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.1;
+  /* Was body color — swapped with body */
+  color: var(--deck-mono-color);
+  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
+  paint-order: stroke fill;
 }
 
 .slide--how .step__sub {
@@ -419,10 +428,10 @@ img {
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.4;
-  color: var(--deck-mono-color);
+  /* Was title color — swapped with titles */
+  color: var(--deck-fg);
   text-transform: none;
-  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
-  paint-order: stroke fill;
+  -webkit-text-stroke: 0;
 }
 
 .slide--how .step__sub span {
@@ -666,10 +675,10 @@ img {
 
 .slide--cta .slide__meet {
   margin: 1.15rem 0 0;
-  margin-left: auto;
+  margin-left: 0;
   width: max-content;
   max-width: 100%;
-  text-align: right;
+  text-align: left;
   font-family: var(--deck-sans);
   font-size: var(--deck-cta-signoff-size);
   font-weight: 400;
@@ -715,14 +724,12 @@ img {
 }
 
 .slide--cta .slide__meet a {
-  font-family: var(--deck-mono);
-  /* Match Co-Owners / CEO size */
+  font-family: var(--deck-sans);
   font-size: var(--deck-cta-signoff-meta);
-  color: var(--deck-mono-color);
+  color: var(--deck-fg);
   text-decoration: none;
   border-bottom: 1px solid rgba(245, 245, 240, 0.35);
-  -webkit-text-stroke: var(--deck-mono-stroke) var(--deck-mono-color);
-  paint-order: stroke fill;
+  -webkit-text-stroke: 0;
 }
 
 .slide--cta .slide__meet a:hover {
@@ -901,7 +908,8 @@ img {
   }
 
   .slide--how .step img {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 5 / 4;
+    min-height: 0;
   }
 
   .slide--depth,
