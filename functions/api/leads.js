@@ -68,6 +68,8 @@ function normalizeEventTime(value) {
 
 function buildAdditionalInfo(body) {
   const bits = [];
+  const source = trim(body.quote_source || body.source, 80);
+  if (source) bits.push('Source: ' + source);
   const tier = trim(body.tier_label || body.tier, 100);
   if (tier) bits.push('Setup: ' + tier);
   const hours = trim(body.duration_hours || body.event_duration_hours, 20);
@@ -78,6 +80,16 @@ function buildAdditionalInfo(body) {
   if (zip) bits.push('ZIP: ' + zip);
   const city = trim(body.event_city, 100);
   if (city) bits.push('City: ' + city);
+  const miles = asNumber(body.round_trip_miles);
+  if (miles != null && miles >= 0) bits.push('Round-trip miles: ' + miles);
+  const subtotal = asNumber(body.quoted_subtotal);
+  if (subtotal != null) bits.push('Quoted subtotal: $' + subtotal.toFixed(2));
+  const tax = asNumber(body.quoted_tax);
+  if (tax != null) bits.push('Tax: $' + tax.toFixed(2));
+  const total = asNumber(body.quoted_total);
+  if (total != null) bits.push('Quoted total: $' + total.toFixed(2));
+  const addOns = asInt(body.add_on_count);
+  if (addOns != null && addOns > 0) bits.push('Premium add-ons: ' + addOns);
   const budget = trim(body.budget, 40);
   if (budget) bits.push('Budget: ' + budget);
   const note = trim(body.additional_info || body.notes || body.contact_note, 4000);

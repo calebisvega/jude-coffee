@@ -321,6 +321,103 @@
   opacity: 0.68;
 }
 
+.live-quote__cortado {
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border-radius: 18px;
+  border: 1px solid rgba(44, 44, 44, 0.1);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.live-quote__cortado-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-tagline, 'DM Sans', system-ui, sans-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.live-quote__cortado-lead {
+  margin: 0 0 1.15rem;
+  max-width: 40rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--charcoal-light, #4a4a4a);
+}
+
+.live-quote__cortado-lead a {
+  color: var(--sage-dark, #557a59);
+}
+
+.live-quote__cortado-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem 1rem;
+}
+
+.live-quote__field--wide {
+  grid-column: 1 / -1;
+}
+
+.live-quote__cortado-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(44, 44, 44, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 0.9rem 1rem;
+  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+  font-size: 1rem;
+  color: var(--charcoal, #2c2c2c);
+  resize: vertical;
+  outline: none;
+}
+
+.live-quote__cortado-form textarea:focus {
+  border-color: var(--sage, #69966b);
+  box-shadow: 0 0 0 3px rgba(105, 150, 107, 0.18);
+}
+
+.live-quote__cortado-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.1rem;
+}
+
+.live-quote__submit {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sage, #69966b);
+  color: var(--cream, #f4f7ee);
+  padding: 0.85rem 1.35rem;
+  font-family: var(--font-tagline, 'DM Sans', system-ui, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.live-quote__submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.live-quote__submit-status {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--charcoal-light, #4a4a4a);
+}
+
+.live-quote__submit-status.is-error {
+  color: #8a3b2c;
+}
+
+.live-quote__submit-status.is-ok {
+  color: var(--sage-dark, #557a59);
+}
+
 @media (max-width: 820px) {
   .live-quote__layout {
     grid-template-columns: 1fr;
@@ -328,5 +425,9 @@
 
   .live-quote__result {
     position: static;
+  }
+
+  .live-quote__cortado-form {
+    grid-template-columns: 1fr;
   }
 }

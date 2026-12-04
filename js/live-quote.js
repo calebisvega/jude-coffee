@@ -35,7 +35,10 @@
     location: '',
     miles: null,
     distanceStatus: 'idle',
-    addOns: 0
+    addOns: 0,
+    lastQuote: null,
+    submitStatus: 'idle',
+    submissionId: ''
   };
 
   var placeTimer = 0;
@@ -67,7 +70,15 @@
     subtotal: document.getElementById('lq-line-subtotal'),
     tax: document.getElementById('lq-line-tax'),
     totalLine: document.getElementById('lq-line-total'),
-    tierButtons: Array.prototype.slice.call(document.querySelectorAll('.live-quote__tier'))
+    tierButtons: Array.prototype.slice.call(document.querySelectorAll('.live-quote__tier')),
+    cortadoForm: document.getElementById('lq-cortado-form'),
+    email: document.getElementById('lq-email'),
+    eventDate: document.getElementById('lq-event-date'),
+    name: document.getElementById('lq-name'),
+    phone: document.getElementById('lq-phone'),
+    notes: document.getElementById('lq-notes'),
+    submit: document.getElementById('lq-submit'),
+    submitStatus: document.getElementById('lq-submit-status')
   };
 
   function escapeHtml(value) {
@@ -130,6 +141,18 @@
       : 'Type a city or address — distance fills in automatically.';
   }
 
+  function emailLooksValid(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+  }
+
+  function setSubmitStatus(kind, message) {
+    if (!els.submitStatus) return;
+    els.submitStatus.classList.remove('is-ok', 'is-error');
+    if (kind === 'ok') els.submitStatus.classList.add('is-ok');
+    if (kind === 'error') els.submitStatus.classList.add('is-error');
+    els.submitStatus.textContent = message || '';
+  }
+
   function render() {
     readInputs();
     updateDistanceStatus();
@@ -143,6 +166,7 @@
       roundTripMiles: state.miles,
       addOnCount: state.addOns
     });
+    state.lastQuote = result;
 
     var b = result.breakdown;
 
@@ -472,6 +496,125 @@
       parseFloat(option.getAttribute('data-lng'))
     );
   });
+
+  function buildLeadPayload() {
+    var quote = state.lastQuote;
+    var params = new URLSearchParams(window.location.search || '');
+    var attribution = {
+      landing_page_url: window.location.href,
+      referrer_url: document.referrer || undefined
+    };
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'].forEach(function (key) {
+      var value = params.get(key);
+      if (value) attribution[key] = value;
+    });
+    return {
+      customer_email: String(els.email.value || '').trim(),
+      customer_name: String(els.name.value || '').trim() || undefined,
+      customer_phone: String(els.phone.value || '').trim() || undefined,
+      event_date: String(els.eventDate.value || '').trim(),
+      event_guest_count: state.guests || undefined,
+      event_duration_hours: state.hours || undefined,
+      event_location: state.location || undefined,
+      event_type: calc.TIER_LABELS[state.tier] || state.tier,
+      tier: state.tier,
+      tier_label: calc.TIER_LABELS[state.tier] || state.tier,
+      duration_hours: state.hours || undefined,
+      guest_count: state.guests || undefined,
+      additional_info: String(els.notes.value || '').trim() || undefined,
+      round_trip_miles: state.miles != null ? state.miles : undefined,
+      quoted_subtotal: quote && quote.ready ? quote.quotedSubtotal : undefined,
+      quoted_tax: quote && quote.ready ? quote.tax : undefined,
+      quoted_total: quote && quote.ready ? quote.total : undefined,
+      add_on_count: state.tier === 'premium' ? state.addOns : undefined,
+      quote_source: 'live-quote',
+      timezone: 'America/New_York',
+      attribution: attribution
+    };
+  }
+
+  function intakeIdempotencyKey(payload) {
+    var key = [
+      'jude-live-quote',
+      payload.customer_email || '',
+      payload.event_date || '',
+      payload.tier || '',
+      payload.guest_count || '',
+      payload.duration_hours || '',
+      payload.quoted_total || ''
+    ].join('|');
+    return key.length > 255 ? key.slice(0, 255) : key;
+  }
+
+  function submitLead(event) {
+    event.preventDefault();
+    readInputs();
+    var email = String(els.email.value || '').trim();
+    var eventDate = String(els.eventDate.value || '').trim();
+    if (!emailLooksValid(email)) {
+      setSubmitStatus('error', 'Enter a valid email.');
+      els.email.focus();
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
+      setSubmitStatus('error', 'Pick an event date.');
+      els.eventDate.focus();
+      return;
+    }
+    if (!(state.guests > 0 && state.hours > 0)) {
+      setSubmitStatus('error', 'Add guests and service hours before sending.');
+      return;
+    }
+
+    var payload = buildLeadPayload();
+    state.submitStatus = 'sending';
+    els.submit.disabled = true;
+    setSubmitStatus('', 'Sending to Cortado…');
+
+    fetch('/api/leads', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': intakeIdempotencyKey(payload)
+      },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        return res.json().then(function (data) {
+          return { status: res.status, data: data || {} };
+        }).catch(function () {
+          return { status: res.status, data: {} };
+        });
+      })
+      .then(function (result) {
+        els.submit.disabled = false;
+        if (result.status === 202 && result.data.ok) {
+          state.submitStatus = 'accepted';
+          state.submissionId = result.data.submission_id || '';
+          setSubmitStatus(
+            'ok',
+            'Lead created in Cortado' +
+              (state.submissionId ? ' · ' + state.submissionId : '') +
+              '.'
+          );
+          return;
+        }
+        state.submitStatus = 'error';
+        setSubmitStatus(
+          'error',
+          (result.data && result.data.message) || 'Cortado rejected the lead. Try again.'
+        );
+      })
+      .catch(function () {
+        els.submit.disabled = false;
+        state.submitStatus = 'error';
+        setSubmitStatus('error', 'Could not reach Jude intake. Check the network and try again.');
+      });
+  }
+
+  if (els.cortadoForm) {
+    els.cortadoForm.addEventListener('submit', submitLead);
+  }
 
   setTier('standard');
 })();

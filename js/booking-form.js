@@ -1669,6 +1669,22 @@
       var value = params.get(key);
       if (value) attribution[key] = value;
     });
+    var quote = calc.calculate({
+      tier: state.tier === 'custom' ? 'custom' : state.tier,
+      guestCount: state.guestCount,
+      durationHours: state.durationHours,
+      addOns: state.tier === 'premium' ? state.addOns : [],
+      locationMiles: state.locationMiles,
+      budget: state.budget
+    });
+    var roundTripMiles =
+      state.locationMiles != null && state.locationMiles !== ''
+        ? Math.round(Number(state.locationMiles) * 2 * 10) / 10
+        : undefined;
+    var location =
+      String(state.locationAddress || '').trim() ||
+      [state.eventCity, state.eventZip].filter(Boolean).join(', ') ||
+      undefined;
     return {
       customer_email: state.contactEmail,
       customer_name: state.contactName,
@@ -1676,7 +1692,7 @@
       event_date: state.eventDate,
       event_guest_count: parseInt(state.guestCount, 10) || undefined,
       event_duration_hours: parseFloat(state.durationHours) || undefined,
-      event_location: state.eventCity || state.eventZip || undefined,
+      event_location: location,
       event_city: state.eventCity || undefined,
       event_zip: state.eventZip || undefined,
       event_type: tier ? tier.title : state.tier,
@@ -1686,6 +1702,13 @@
       guest_count: state.guestCount,
       budget: state.budget || undefined,
       additional_info: state.contactNote || undefined,
+      round_trip_miles: roundTripMiles,
+      quoted_subtotal: quote.ready ? quote.quotedSubtotal : undefined,
+      quoted_tax: quote.ready ? quote.tax : undefined,
+      quoted_total: quote.ready ? quote.total : undefined,
+      add_on_count:
+        state.tier === 'premium' && Array.isArray(state.addOns) ? state.addOns.length : undefined,
+      quote_source: 'book-preview',
       timezone: 'America/New_York',
       attribution: attribution
     };

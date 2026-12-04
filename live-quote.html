@@ -11,11 +11,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20261118livequote2">
-  <link rel="stylesheet" href="/css/live-quote.css?v=20261118livequote2">
+  <link rel="stylesheet" href="/css/styles.css?v=20261203cortado1">
+  <link rel="stylesheet" href="/css/live-quote.css?v=20261203cortado1">
 </head>
 <body class="page-live-quote">
-  <p class="live-quote-banner">Private link — not in site nav. Formula from Nov 17 pricing spec.</p>
+  <p class="live-quote-banner">Private staff link — not in site nav. Optional Cortado lead create. Nov 17 pricing.</p>
 
   <main class="live-quote">
     <header class="live-quote__header">
@@ -100,9 +100,42 @@
         <p class="live-quote__meta" id="lq-meta"></p>
       </section>
     </div>
+
+    <section class="live-quote__cortado" aria-labelledby="lq-cortado-title">
+      <div class="live-quote__cortado-copy">
+        <h2 id="lq-cortado-title" class="live-quote__cortado-title">Send to Cortado</h2>
+        <p class="live-quote__cortado-lead">Optional. Creates a lead with this quote attached. Customer Book intake stays at <a href="/book-preview">/book-preview</a>.</p>
+      </div>
+      <form class="live-quote__cortado-form" id="lq-cortado-form" autocomplete="on">
+        <label class="live-quote__field">
+          <span class="live-quote__label">Email <span class="live-quote__hint">(required)</span></span>
+          <input type="email" id="lq-email" name="email" autocomplete="email" required>
+        </label>
+        <label class="live-quote__field">
+          <span class="live-quote__label">Event date <span class="live-quote__hint">(required)</span></span>
+          <input type="date" id="lq-event-date" name="event_date" required>
+        </label>
+        <label class="live-quote__field">
+          <span class="live-quote__label">Name</span>
+          <input type="text" id="lq-name" name="name" autocomplete="name">
+        </label>
+        <label class="live-quote__field">
+          <span class="live-quote__label">Phone</span>
+          <input type="tel" id="lq-phone" name="phone" autocomplete="tel">
+        </label>
+        <label class="live-quote__field live-quote__field--wide">
+          <span class="live-quote__label">Notes</span>
+          <textarea id="lq-notes" name="notes" rows="3"></textarea>
+        </label>
+        <div class="live-quote__cortado-actions">
+          <button type="submit" class="live-quote__submit" id="lq-submit">Create Cortado lead</button>
+          <p class="live-quote__submit-status" id="lq-submit-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
   </main>
 
-  <script src="/js/booking-calculator.js?v=20261118livequote2"></script>
-  <script src="/js/live-quote.js?v=20261118livequote2"></script>
+  <script src="/js/booking-calculator.js?v=20261203cortado1"></script>
+  <script src="/js/live-quote.js?v=20261203cortado1"></script>
 </body>
 </html>

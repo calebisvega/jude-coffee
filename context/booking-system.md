@@ -1,28 +1,28 @@
 # Jude Coffee — Booking system
 
-## Status (2026-11)
+## Status (2026-12)
 
-- **Production Book is still Flashquotes** on `/contact`. `/book` redirects there.
-- **First-party preview only:** `/book-preview` — unlinked, `noindex`. Phone QA URL: `https://judecoffee.com/book-preview`.
-- Packages shown as **Base / Signature / Curated** (ids still `lean` / `standard` / `premium` in the calculator).
-- Welcome: full-bleed field-cart photo (`images/book-welcome.jpg`), darkened overlay, edge fade/blur so the image fills any screen height.
-- Packages step: cream Elite-style cards; Base starts expanded; Signature / Curated expand as you scroll.
-- Nav: prominent circular back/forward arrows + page mark; Jude logo hidden on package/path steps.
+- **Production Book is still Flashquotes** on `/contact`. `/book` redirects there. Cutover not done yet.
+- **Customer first-party intake (Cortado-wired):** `/book-preview` — unlinked, `noindex`. Posts to `/api/leads` → Cortado.
+- **Staff live quote + optional lead:** `/live-quote` — unlinked, `noindex`. Calculator + optional “Send to Cortado”.
+- Pages secret: `CORTADO_API_KEY` on the Cloudflare Pages project.
+- Packages shown as **Base / Signature / Curated** on book-preview (ids `lean` / `standard` / `premium`).
 - Sage `#69966B` fills booking chrome to the screen edges (fake status / home bar hidden on non-welcome).
 
-## Pricing (confirmed)
+## Pricing (confirmed — Nov 17, 2026)
 
-Source of truth: `js/booking-calculator.js` (+ tests in `js/booking-calculator.test.js`).
+Source of truth: `js/booking-calculator.js` (+ tests in `js/booking-calculator.test.js`). Spec: Downloads `jude-pricing-formulavnew.md`.
 
-- Per-person staffing: Lean `$75`, Standard `$200`, Premium `$225`
+- `hourlyPerStaff`: **$100** all tiers
 - `staff_count`: **1** if `guests <= 75`, **2** if `guests > 75`
+- `resource_count`: **1** if `guests <= 100`, **2** if `guests > 100`
 - Resource: Lean `$200`, Standard/Premium `$275`
 - Per-guest: Lean `$3.25`, Standard/Premium `$5.13`
-- Floor: `$500`
-- Travel: first **5** round-trip miles free, then **`$1.25/mi`**
-- Tax **7%** computed; live quoted amount uses pre-tax subtotal + travel
-- Capacity note (not a hard block): `guests / hours > 50`
-- Add-ons still stubbed at `$0` with `pricingPending: true`
+- Floor: `$500` (pre-tax)
+- Travel: **`$0.76/mi` × round-trip miles** (no free miles)
+- Tax **7%** on subtotal including travel
+- Capacity note (not a hard block): `guests / hours > 50` or `guests > 100`
+- Premium add-ons: **$250** each
 
 ## Public flow (preview)
 
