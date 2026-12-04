@@ -145,11 +145,11 @@
   ];
 
   var GUEST_RANGES = [
-    { id: 'under-25', label: 'Under 25', guests: 24 },
-    { id: '26-50', label: '26\u201350', guests: 50 },
-    { id: '51-75', label: '51\u201375', guests: 75 },
-    { id: '76-100', label: '76\u2013100', guests: 100 },
-    { id: '101-plus', label: '101+', guests: 125 }
+    { id: 'under-25', label: 'Under 25', guests: 24, min: 10, max: 25 },
+    { id: '26-50', label: '26\u201350', guests: 50, min: 26, max: 50 },
+    { id: '51-75', label: '51\u201375', guests: 75, min: 51, max: 75 },
+    { id: '76-100', label: '76\u2013100', guests: 100, min: 76, max: 100 },
+    { id: '101-plus', label: '101+', guests: 125, min: 101, max: 175 }
   ];
 
   var BUDGET_CHOICES = [
@@ -257,6 +257,14 @@
     );
   }
 
+  function welcomeNextButton() {
+    return (
+      '<button type="button" class="booking-welcome__next" data-welcome-next hidden aria-label="Next question">' +
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</button>'
+    );
+  }
+
   function welcomeField(opts) {
     var input = (
       '<input class="booking-welcome__field-input' + (opts.suffix ? ' booking-welcome__field-input--with-suffix' : '') + '" id="' + opts.id + '" name="' + opts.id + '"' +
@@ -277,8 +285,17 @@
       ? '<span class="booking-welcome__control">' + input + '<span class="booking-welcome__suffix"' + (showSuffix ? '' : ' hidden') + '>' + escapeHtml(opts.suffix) + '</span></span>'
       : input;
     if (opts.suggest) {
-      control = '<span class="booking-welcome__suggest">' + input + '<ul class="booking-welcome__suggest-list" id="' + opts.id + '-list" role="listbox" hidden></ul></span>';
+      control =
+        '<span class="booking-welcome__suggest">' +
+          input +
+          '<ul class="booking-welcome__suggest-list" id="' + opts.id + '-list" role="listbox" hidden></ul>' +
+        '</span>';
     }
+    control =
+      '<span class="booking-welcome__input-row">' +
+        control +
+        welcomeNextButton() +
+      '</span>';
     return (
       '<label class="booking-welcome__field" for="' + opts.id + '">' +
         '<span class="booking-welcome__field-label">' + opts.label + '</span>' +
@@ -294,9 +311,11 @@
       if (selectedId && items[i].id === selectedId) index = i;
     }
     var selected = index >= 0 ? items[index] : null;
+    var scrubKind = attr === 'data-guest-range' ? 'guests' : (attr === 'data-length' ? 'hours' : '');
     return (
-      '<div class="booking-welcome__bar' + (extraClass ? ' ' + extraClass : '') + '" role="slider" tabindex="0" style="--n:' + items.length + '" aria-valuemin="0" aria-valuemax="' + (items.length - 1) + '" aria-valuenow="' + (selected ? index : '') + '" aria-valuetext="' + (selected ? escapeHtml(selected.label) : 'Not chosen') + '">' +
+      '<div class="booking-welcome__bar' + (extraClass ? ' ' + extraClass : '') + (scrubKind ? ' booking-welcome__bar--scrub' : '') + '" role="slider" tabindex="0" style="--n:' + items.length + '" aria-valuemin="0" aria-valuemax="' + (items.length - 1) + '" aria-valuenow="' + (selected ? index : '') + '" aria-valuetext="' + (selected ? escapeHtml(selected.label) : 'Not chosen') + '"' + (scrubKind ? ' data-scrub="' + scrubKind + '"' : '') + '>' +
         '<span class="booking-welcome__bar-thumb" aria-hidden="true"' + (selected ? '' : ' hidden') + '></span>' +
+        '<span class="booking-welcome__scrub" data-scrub-value hidden aria-live="polite"></span>' +
         items.map(function (item) {
           var on = selected && item.id === selected.id;
           return '<button type="button" class="booking-welcome__bar-stop' + (on ? ' is-selected' : '') + '" ' + attr + '="' + item.id + '" tabindex="-1">' + escapeHtml(item.label) + '</button>';
@@ -441,19 +460,20 @@
                   welcomeQuestion('date', 'When\u2019s the event?',
                     '<div class="booking-welcome__field">' +
                       '<span class="booking-welcome__field-label">When\u2019s the event?</span>' +
-                      welcomeCalendarMarkup() +
+                      '<span class="booking-welcome__input-row">' +
+                        welcomeCalendarMarkup() +
+                        welcomeNextButton() +
+                      '</span>' +
                     '</div>'
                   ) +
-                  welcomeQuestion('zip', 'Where\u2019s it happening (zip code)', welcomeField({
-                    id: 'booking-welcome-zip',
-                    label: 'Where\u2019s it happening (zip code)',
+                  welcomeQuestion('location', 'Where\u2019s it happening?', welcomeField({
+                    id: 'booking-welcome-place',
+                    label: 'Where\u2019s it happening?',
                     type: 'text',
-                    inputmode: 'numeric',
-                    autocomplete: 'off',
-                    placeholder: 'ZIP code',
-                    maxlength: '5',
-                    pattern: '[0-9]*',
-                    value: state.eventZip
+                    autocomplete: 'street-address',
+                    placeholder: 'City or address',
+                    suggest: true,
+                    value: state.locationAddress
                   })) +
                   welcomeQuestion('guests', 'How many guests?',
                     '<div class="booking-welcome__field">' +
@@ -751,7 +771,8 @@
     var bits = [];
     var when = shortEventDate(state.eventDate);
     if (when) bits.push(when);
-    if (state.eventCity) bits.push(state.eventCity);
+    if (state.locationAddress) bits.push(state.locationAddress);
+    else if (state.eventCity) bits.push(state.eventCity);
     else if (state.eventZip) bits.push(state.eventZip);
     var range = guestRangeById(state.guestRange);
     if (range) {
@@ -1293,9 +1314,16 @@
     if (id === 'welcome') {
       state.contactEmail = fieldValue(node, 'booking-welcome-email');
       state.eventDate = fieldValue(node, 'booking-welcome-date');
-      var nextZip = fieldValue(node, 'booking-welcome-zip');
-      if (nextZip !== state.eventZip) state.eventCity = '';
-      state.eventZip = nextZip;
+      var nextPlace = fieldValue(node, 'booking-welcome-place');
+      if (nextPlace !== state.locationAddress) {
+        state.locationAddress = nextPlace;
+        if (!nextPlace) {
+          state.eventCity = '';
+          state.eventZip = '';
+          state.locationMiles = null;
+          state.locationStatus = 'idle';
+        }
+      }
       syncWelcomeIntoLaterSteps();
     }
     if (id === 'budget') state.budget = fieldValue(node, 'booking-budget');
@@ -1330,13 +1358,28 @@
     return /^\d{5}$/.test(String(value || '').trim());
   }
 
+  function locationLooksValid() {
+    var address = String(state.locationAddress || '').trim();
+    if (address.length >= 4) return true;
+    if (zipLooksValid(state.eventZip)) return true;
+    return Boolean(state.eventCity);
+  }
+
+  function guestsLookValid() {
+    return parseInt(state.guestCount, 10) > 0 || Boolean(state.guestRange);
+  }
+
+  function hoursLookValid() {
+    return parseFloat(state.durationHours) > 0 || Boolean(state.hoursChoice);
+  }
+
   function welcomeSteps() {
     return [
       { id: 'email', ok: emailLooksValid(state.contactEmail) },
       { id: 'date', ok: /^\d{4}-\d{2}-\d{2}$/.test(state.eventDate) },
-      { id: 'zip', ok: zipLooksValid(state.eventZip) },
-      { id: 'guests', ok: Boolean(state.guestRange) },
-      { id: 'length', ok: Boolean(state.hoursChoice) }
+      { id: 'location', ok: locationLooksValid() },
+      { id: 'guests', ok: guestsLookValid() },
+      { id: 'length', ok: hoursLookValid() }
     ];
   }
 
@@ -1374,19 +1417,32 @@
   function welcomeAnswer(id) {
     if (id === 'email') return state.contactEmail || 'Where should we contact you?';
     if (id === 'date') return shortEventDate(state.eventDate) || 'When\u2019s the event?';
-    if (id === 'zip') return state.eventCity || state.eventZip || 'Where\u2019s it happening (zip code)';
+    if (id === 'location') {
+      return state.locationAddress || state.eventCity || state.eventZip || 'Where\u2019s it happening?';
+    }
     if (id === 'guests') {
-      var range = guestRangeById(state.guestRange);
-      if (!range) return 'How many guests?';
-      if (range.id === 'under-25') return 'Under 25';
-      if (range.id === '101-plus') return '101+ guests';
-      return range.guests + ' guests';
+      var guests = parseInt(state.guestCount, 10);
+      if (guests > 0) {
+        var rangeExact = guestRangeById(state.guestRange);
+        if (rangeExact && rangeExact.id === 'under-25' && guests <= 25 && guests === rangeExact.guests) {
+          return 'Under 25';
+        }
+        if (rangeExact && rangeExact.id === '101-plus' && guests >= 101 && guests === rangeExact.guests) {
+          return '101+ guests';
+        }
+        return guests + (guests === 1 ? ' guest' : ' guests');
+      }
+      return 'How many guests?';
     }
     if (id === 'length') {
-      var choice = lengthChoiceById(state.hoursChoice);
-      if (!choice) return 'How long should we serve?';
-      if (choice.id === '4-plus') return '4+ hours';
-      return choice.hours === 1 ? '1 hour' : choice.hours + ' hours';
+      var hours = parseFloat(state.durationHours);
+      if (hours > 0) {
+        if (hours >= 4 && state.hoursChoice === '4-plus') return '4+ hours';
+        if (hours === 1) return '1 hour';
+        if (hours % 1 === 0.5) return hours + ' hours';
+        return hours === Math.floor(hours) ? (hours + ' hours') : (hours + ' hours');
+      }
+      return 'How long should we serve?';
     }
     return '';
   }
@@ -1416,9 +1472,9 @@
   function welcomeReady() {
     return emailLooksValid(state.contactEmail) &&
       /^\d{4}-\d{2}-\d{2}$/.test(state.eventDate) &&
-      Boolean(state.guestRange) &&
-      Boolean(state.hoursChoice) &&
-      zipLooksValid(state.eventZip);
+      guestsLookValid() &&
+      hoursLookValid() &&
+      locationLooksValid();
   }
 
   function syncWelcomeIntoLaterSteps() {
@@ -1462,9 +1518,77 @@
     placeWelcomeThumb(group);
   }
 
+  function setGuestExact(count) {
+    var n = Math.max(10, Math.min(175, Math.round(count)));
+    state.guestCount = String(n);
+    state.guestRange = rangeForCount(n);
+  }
+
+  function setHoursExact(hours) {
+    var h = Math.round(hours * 2) / 2;
+    h = Math.max(1, Math.min(4, h));
+    state.durationHours = String(h);
+    if (h >= 4) state.hoursChoice = '4-plus';
+    else if (h % 1 === 0) state.hoursChoice = String(h);
+    else state.hoursChoice = String(Math.floor(h));
+  }
+
+  function guestValueFromBar(bar, clientX) {
+    var rect = bar.getBoundingClientRect();
+    var t = (clientX - rect.left) / Math.max(1, rect.width);
+    t = Math.max(0, Math.min(0.999, t));
+    var seg = t * GUEST_RANGES.length;
+    var index = Math.min(GUEST_RANGES.length - 1, Math.floor(seg));
+    var local = seg - index;
+    var range = GUEST_RANGES[index];
+    return Math.round(range.min + (range.max - range.min) * local);
+  }
+
+  function hoursValueFromBar(bar, clientX) {
+    var rect = bar.getBoundingClientRect();
+    var t = (clientX - rect.left) / Math.max(1, rect.width);
+    t = Math.max(0, Math.min(1, t));
+    var raw = 1 + t * 3;
+    return Math.round(raw * 2) / 2;
+  }
+
+  function paintScrubBar(bar, label, activeIndex) {
+    var scrub = bar.querySelector('[data-scrub-value]');
+    var stops = bar.querySelectorAll('.booking-welcome__bar-stop');
+    bar.classList.add('is-scrubbing');
+    Array.prototype.forEach.call(stops, function (stop, i) {
+      stop.classList.toggle('is-dim', activeIndex >= 0 && i !== activeIndex);
+      stop.classList.toggle('is-selected', i === activeIndex);
+    });
+    if (scrub) {
+      scrub.hidden = false;
+      scrub.textContent = label;
+      if (activeIndex >= 0 && stops[activeIndex]) {
+        var stop = stops[activeIndex];
+        scrub.style.left = (stop.offsetLeft + stop.offsetWidth / 2) + 'px';
+      }
+    }
+  }
+
+  function clearScrubBar(bar) {
+    var scrub = bar.querySelector('[data-scrub-value]');
+    bar.classList.remove('is-scrubbing');
+    Array.prototype.forEach.call(bar.querySelectorAll('.booking-welcome__bar-stop'), function (stop) {
+      stop.classList.remove('is-dim');
+    });
+    if (scrub) {
+      scrub.hidden = true;
+      scrub.textContent = '';
+    }
+  }
+
   function bindWelcomeBars(root) {
     Array.prototype.forEach.call(root.querySelectorAll('.booking-welcome__bar'), function (bar) {
-      var dragging = false;
+      var pointerId = null;
+      var moved = false;
+      var startX = 0;
+      var kind = bar.getAttribute('data-scrub') || '';
+
       function indexFromEvent(event) {
         var stops = bar.querySelectorAll('.booking-welcome__bar-stop');
         var i;
@@ -1482,22 +1606,61 @@
         }
         return best;
       }
-      function apply(event) {
-        var stops = bar.querySelectorAll('.booking-welcome__bar-stop');
-        var stop = stops[indexFromEvent(event)];
-        if (stop && !stop.classList.contains('is-selected')) stop.click();
+
+      function scrub(event) {
+        if (kind === 'guests') {
+          var guests = guestValueFromBar(bar, event.clientX);
+          setGuestExact(guests);
+          var gIndex = 0;
+          var gi;
+          for (gi = 0; gi < GUEST_RANGES.length; gi++) {
+            if (GUEST_RANGES[gi].id === state.guestRange) gIndex = gi;
+          }
+          paintScrubBar(bar, guests + ' guests', gIndex);
+          paintWelcomeChips(bar, state.guestRange);
+          return;
+        }
+        if (kind === 'hours') {
+          var hours = hoursValueFromBar(bar, event.clientX);
+          setHoursExact(hours);
+          var hIndex = hours >= 4 ? 3 : Math.max(0, Math.round(hours) - 1);
+          var label = hours === 1 ? '1 hr' : (hours + ' hr');
+          paintScrubBar(bar, label, hIndex);
+          paintWelcomeChips(bar, state.hoursChoice);
+        }
       }
+
       bar.addEventListener('pointerdown', function (event) {
-        dragging = true;
+        if (event.button != null && event.button !== 0) return;
+        pointerId = event.pointerId;
+        moved = false;
+        startX = event.clientX;
         if (bar.setPointerCapture) bar.setPointerCapture(event.pointerId);
-        apply(event);
       });
       bar.addEventListener('pointermove', function (event) {
-        if (!dragging) return;
-        apply(event);
+        if (pointerId == null || event.pointerId !== pointerId) return;
+        if (!moved && Math.abs(event.clientX - startX) < 8) return;
+        moved = true;
+        scrub(event);
+        syncWelcomeIntoLaterSteps();
+        syncWelcomeArrow();
+        refreshEstimate();
       });
-      bar.addEventListener('pointerup', function () { dragging = false; });
-      bar.addEventListener('pointercancel', function () { dragging = false; });
+      function endPointer(event) {
+        if (pointerId == null || (event && event.pointerId !== pointerId)) return;
+        if (!moved) {
+          var stop = bar.querySelectorAll('.booking-welcome__bar-stop')[indexFromEvent(event || { clientX: startX, clientY: 0 })];
+          if (stop) stop.click();
+        } else {
+          clearScrubBar(bar);
+          paintWelcomeChips(bar, kind === 'guests' ? state.guestRange : state.hoursChoice);
+          syncWelcomeArrow();
+        }
+        pointerId = null;
+        moved = false;
+      }
+      bar.addEventListener('pointerup', endPointer);
+      bar.addEventListener('pointercancel', endPointer);
       bar.addEventListener('keydown', function (event) {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
         event.preventDefault();
@@ -1558,10 +1721,51 @@
     if (card) card.setAttribute('data-reveal', String(active < 0 ? steps.length : active + 1));
   }
 
+  function questionIsValid(id) {
+    if (id === 'email') return emailLooksValid(state.contactEmail);
+    if (id === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(state.eventDate);
+    if (id === 'location') return locationLooksValid();
+    if (id === 'guests') return guestsLookValid();
+    if (id === 'length') return hoursLookValid();
+    return false;
+  }
+
+  function syncWelcomeNextButtons(node) {
+    Array.prototype.forEach.call(node.querySelectorAll('[data-welcome-q]'), function (el) {
+      var id = el.getAttribute('data-welcome-q');
+      var nextBtn = el.querySelector('[data-welcome-next]');
+      if (!nextBtn) return;
+      var show = el.getAttribute('data-state') === 'active' && questionIsValid(id);
+      nextBtn.hidden = !show;
+    });
+  }
+
+  function advanceWelcomeFrom(questionEl) {
+    var steps = welcomeSteps();
+    var id = questionEl && questionEl.getAttribute('data-welcome-q');
+    var index = -1;
+    var i;
+    for (i = 0; i < steps.length; i++) {
+      if (steps[i].id === id) index = i;
+    }
+    welcomeHold = '';
+    if (index >= 0 && index < steps.length - 1) {
+      welcomeHold = steps[index + 1].id;
+    }
+    syncWelcomeArrow();
+    var node = activeNode();
+    var nextQ = node && node.querySelector('[data-welcome-q="' + welcomeHold + '"]');
+    var nextInput = nextQ && nextQ.querySelector('input, button.booking-welcome__date-btn, .booking-welcome__bar');
+    if (nextInput && typeof nextInput.focus === 'function') {
+      window.setTimeout(function () { nextInput.focus(); }, 80);
+    }
+  }
+
   function syncWelcomeArrow(node) {
     node = node || activeNode();
     if (!node || node.getAttribute('data-step') !== 'welcome') return;
     syncWelcomeReveal(node);
+    syncWelcomeNextButtons(node);
     var arrow = node.querySelector('.booking-welcome__estimate');
     if (!arrow) return;
     var ready = welcomeReady();
@@ -2151,7 +2355,10 @@
 
   function fetchPlaceSuggest(input, query) {
     var seq = ++placeSeq;
-    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=us&q=' + encodeURIComponent(query);
+    var bias = query + (/,\s*(fl|florida)\b/i.test(query) ? '' : ', Florida');
+    var url =
+      'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=us&q=' +
+      encodeURIComponent(bias);
     fetch(url, { headers: { Accept: 'application/json' } })
       .then(function (res) {
         if (!res.ok) throw new Error('suggest ' + res.status);
@@ -2211,6 +2418,7 @@
         state.locationStatus = 'ready';
         var address = rows[0].address || {};
         state.eventCity = address.city || address.town || address.village || address.hamlet || address.municipality || '';
+        if (address.postcode) state.eventZip = String(address.postcode).slice(0, 5);
         var welcomeNode = stage.querySelector('[data-step="welcome"]');
         if (welcomeNode) syncWelcomeArrow(welcomeNode);
         var echo = stage.querySelector('.booking-quote__echo');
@@ -2330,12 +2538,23 @@
   }
 
   function onStageClick(event) {
+    var nextBtn = event.target.closest('[data-welcome-next]');
+    if (nextBtn) {
+      event.preventDefault();
+      readFields();
+      var questionEl = nextBtn.closest('[data-welcome-q]');
+      if (questionEl && questionIsValid(questionEl.getAttribute('data-welcome-q'))) {
+        advanceWelcomeFrom(questionEl);
+      }
+      return;
+    }
     var edit = event.target.closest('[data-welcome-edit]');
     if (edit) {
       event.preventDefault();
       welcomeHold = edit.getAttribute('data-welcome-edit');
       var welcomeNode = activeNode();
       syncWelcomeReveal(welcomeNode);
+      syncWelcomeNextButtons(welcomeNode);
       var question = edit.closest('[data-welcome-q]');
       var focusEl = question && question.querySelector('input, .booking-welcome__date-btn, .booking-welcome__bar');
       if (focusEl) focusEl.focus();
@@ -2514,17 +2733,16 @@
   }
 
   function onStageInput(event) {
-    if (event.target && event.target.id === 'booking-welcome-zip') {
-      var digits = event.target.value.replace(/\D/g, '').slice(0, 5);
-      if (digits !== event.target.value) event.target.value = digits;
-    }
     readFields();
     refreshEstimate();
     clearError();
     var step = currentStep();
     if (step && step.id === 'welcome') {
       syncWelcomeArrow();
-      if (event.target && event.target.id === 'booking-welcome-zip') scheduleGeocode();
+      if (event.target && event.target.id === 'booking-welcome-place') {
+        schedulePlaceSuggest(event.target);
+        scheduleGeocode();
+      }
     }
     if (step && step.id === 'details' && event.target && event.target.id === 'booking-location') scheduleGeocode();
     if (step && step.id === 'contact' && event.target && event.target.id === 'booking-phone' && !contactValid()) {
