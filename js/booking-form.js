@@ -426,7 +426,8 @@
                 '<span class="booking-welcome__progress-fill"></span>' +
               '</div>' +
               '<div class="booking-step__inner booking-step__inner--welcome">' +
-                '<h1 class="booking-question">Tell us about<br>your event.</h1>' +
+                '<div class="booking-welcome__lockup">' +
+                '<h1 class="booking-question">Tell us about <br>your event.</h1>' +
                 '<p class="booking-welcome__subtitle">Rough numbers are totally fine. You can fine-tune everything on the next screen.</p>' +
                 '<div class="booking-welcome__card">' +
                   welcomeQuestion('email', 'Where should we contact you?', welcomeField({
@@ -473,6 +474,7 @@
                       '<p class="booking-welcome__reassure">Free estimate, no commitment.</p>' +
                     '</div>' +
                   '</div>' +
+                '</div>' +
                 '</div>' +
               '</div>' +
             '</div>' +

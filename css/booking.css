@@ -1634,8 +1634,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  width: fit-content;
+  align-items: stretch;
+  width: 100%;
 }
 
 .booking-welcome__lead {
@@ -2600,13 +2600,15 @@
   .page-booking-preview {
     --booking-header-top: 1.15rem;
     --booking-question-size: 1.85rem;
-    --booking-welcome-size: 72px;
-    --booking-welcome-leading: 62px;
-    --booking-welcome-offset: 8.5rem;
+    --booking-welcome-size: clamp(4.5rem, 6.4vw, 6rem);
+    --booking-welcome-leading: 1.02;
+    --booking-welcome-offset: 7.25rem;
+    --booking-welcome-control-width: min(40rem, 88%);
+    --booking-welcome-stage-max: 48rem;
     --booking-path-bottom: 4.5rem;
     --booking-tier-title: 2.35rem;
     --booking-tier-price: 2.05rem;
-    --booking-question-max: 28rem;
+    --booking-question-max: 34rem;
     padding: 0;
     gap: 0;
     min-height: 100dvh;
@@ -2616,19 +2618,7 @@
   }
 
   .page-booking-preview .preview-note {
-    position: absolute;
-    z-index: 30;
-    top: 0.75rem;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: min(40rem, calc(100% - 2rem));
-    padding: 0.4rem 0.85rem;
-    border-radius: 999px;
-    background: rgba(20, 25, 20, 0.72);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
+    display: none;
   }
 
   .page-booking-preview .booking-status,
@@ -2717,7 +2707,8 @@
   }
 
   .booking-step__inner {
-    margin-inline: 0;
+    margin-inline: auto;
+    text-align: left;
   }
 
   .booking-media__panel {
@@ -2738,17 +2729,22 @@
   }
 
   .booking-stage {
-    padding-left: clamp(1.5rem, 4vw, 3rem);
-    padding-right: clamp(1.5rem, 4vw, 3rem);
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .booking-app.is-split .booking-question {
     --booking-question-size: 1.85rem;
   }
 
+  .booking-app.is-split .booking-step__inner {
+    margin-inline: 0;
+    margin-left: clamp(2rem, 6vw, 4.5rem);
+  }
+
   .booking-step[data-step='path'] {
-    padding-left: clamp(2rem, 8vw, 7rem);
-    padding-right: clamp(2rem, 8vw, 7rem);
+    padding-left: clamp(2rem, 6vw, 5rem);
+    padding-right: clamp(2rem, 6vw, 5rem);
   }
 
   .booking-step[data-step='path'] .booking-step__inner--fill,
@@ -2757,8 +2753,61 @@
     max-width: min(36rem, 100%);
   }
 
-  .booking-step[data-step='followup'] .booking-step__inner {
+  .booking-step[data-step='path'] .booking-quote,
+  .booking-step[data-step='path'] .booking-step__inner--fill {
+    margin-inline: auto;
+  }
+
+  /* Welcome: centered lockup, left-aligned type, one-line large headline */
+  .booking-step__inner--welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: none;
+    margin-inline: auto;
+    padding-top: 0;
+    padding-bottom: 4rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    text-align: left;
+  }
+
+  .booking-welcome__lockup {
+    width: fit-content;
+    max-width: min(56rem, 92vw);
+    margin-inline: auto;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .booking-welcome .booking-question {
+    width: max-content;
+    max-width: 100%;
+    margin: 0;
+    font-size: var(--booking-welcome-size);
+    line-height: var(--booking-welcome-leading);
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  .booking-welcome .booking-question br {
+    display: none;
+  }
+
+  .booking-welcome__subtitle,
+  .booking-welcome__card {
+    width: min(40rem, 100%);
+    max-width: 100%;
     margin-inline: 0;
+    text-align: left;
+  }
+
+  .booking-welcome__subtitle {
+    margin-top: 1rem;
+    font-size: 1.125rem;
+    line-height: 1.45;
   }
 }
 
