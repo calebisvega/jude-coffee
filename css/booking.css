@@ -2598,13 +2598,27 @@
 /* Desktop Book — full viewport, form + atmosphere split (no phone chrome) */
 @media (min-width: 960px) {
   .page-booking-preview {
+    /* Desktop type dial — change these to tune size */
+    --book-desk-ui: 22px;           /* labels, inputs, chips, menus */
+    --book-desk-ui-sm: 18px;        /* secondary UI / list items */
+    --book-desk-ui-lg: 28px;        /* card titles */
+    --book-desk-header: 64px;       /* page-2 header */
+    --book-desk-control-h: 56px;    /* input / chip bar height */
+    --book-desk-btn: 20px;          /* primary buttons */
+
     --booking-header-top: 1.15rem;
     --booking-question-size: 1.85rem;
-    --booking-welcome-size: clamp(4.5rem, 6.4vw, 6rem);
+    --booking-welcome-size: clamp(4.5rem, 6.4vw, 6rem); /* keep: Tell us about your event */
     --booking-welcome-leading: 1.02;
     --booking-welcome-offset: 7.25rem;
     --booking-welcome-control-width: min(40rem, 88%);
     --booking-welcome-stage-max: 48rem;
+    --booking-welcome-label: var(--book-desk-ui);
+    --booking-welcome-control-type: var(--book-desk-ui);
+    --booking-welcome-control-height: var(--book-desk-control-h);
+    --booking-welcome-chip-height: 48px;
+    --booking-welcome-chip-size: var(--book-desk-ui-sm);
+    --booking-welcome-sub: var(--book-desk-ui-sm);
     --booking-path-bottom: 4.5rem;
     --booking-tier-title: 2.35rem;
     --booking-tier-price: 2.05rem;
@@ -2742,20 +2756,8 @@
     margin-left: clamp(2rem, 6vw, 4.5rem);
   }
 
-  .booking-step[data-step='path'] {
-    padding-left: clamp(2rem, 6vw, 5rem);
-    padding-right: clamp(2rem, 6vw, 5rem);
-  }
-
-  .booking-step[data-step='path'] .booking-step__inner--fill,
-  .booking-step[data-step='path'] .booking-quote,
   .booking-step[data-step='followup'] .booking-step__inner {
     max-width: min(36rem, 100%);
-  }
-
-  .booking-step[data-step='path'] .booking-quote,
-  .booking-step[data-step='path'] .booking-step__inner--fill {
-    margin-inline: auto;
   }
 
   /* Welcome: centered lockup, left-aligned type, one-line large headline */
@@ -2796,18 +2798,135 @@
     display: none;
   }
 
-  .booking-welcome__subtitle,
+  .booking-welcome__subtitle {
+    display: none;
+  }
+
   .booking-welcome__card {
     width: min(40rem, 100%);
     max-width: 100%;
+    margin-top: 1.75rem;
     margin-inline: 0;
     text-align: left;
   }
 
-  .booking-welcome__subtitle {
-    margin-top: 1rem;
-    font-size: 1.125rem;
-    line-height: 1.45;
+  .booking-welcome__estimate,
+  .booking-ok.booking-welcome__estimate {
+    min-height: var(--book-desk-control-h);
+    font-size: var(--book-desk-btn);
+  }
+
+  /* Page 2 — desktop quote layout */
+  .booking-step.booking-quote .booking-quote__inner {
+    width: min(92%, 68rem);
+    max-width: 68rem;
+    height: auto;
+    min-height: 100%;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 6vh, 4.5rem) 0 clamp(2rem, 5vh, 3.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.85fr);
+    grid-template-areas:
+      'title title'
+      'echo echo'
+      'switch switch'
+      'card dock';
+    column-gap: clamp(1.5rem, 3vw, 2.75rem);
+    row-gap: 0.85rem;
+    align-content: center;
+  }
+
+  .booking-step.booking-quote .booking-question {
+    grid-area: title;
+    font-size: var(--book-desk-header);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 18ch;
+  }
+
+  .booking-quote__echo {
+    grid-area: echo;
+    margin: 0;
+    font-size: var(--book-desk-ui);
+    line-height: 1.35;
+  }
+
+  .booking-quote__switch {
+    grid-area: switch;
+    width: min(100%, 28rem);
+    margin: 0.65rem 0 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .booking-quote__opt {
+    height: 3rem;
+    font-size: var(--book-desk-ui-sm);
+  }
+
+  .booking-quote__card {
+    grid-area: card;
+    margin-top: 0;
+    padding: 1.6rem 1.5rem 1.45rem;
+    border-radius: 1.25rem;
+  }
+
+  .booking-quote__name {
+    font-size: var(--book-desk-ui-lg);
+  }
+
+  .booking-quote__blurb {
+    font-size: var(--book-desk-ui-sm);
+  }
+
+  .booking-quote__list {
+    gap: 0.7rem;
+    margin-top: 0.85rem;
+  }
+
+  .booking-quote__list li {
+    font-size: var(--book-desk-ui-sm);
+    padding-left: 1.55rem;
+  }
+
+  .booking-quote__dock {
+    grid-area: dock;
+    margin-top: 0;
+    padding-top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.85rem;
+  }
+
+  .booking-quote__price {
+    margin: 0;
+  }
+
+  .booking-quote__party {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.75rem;
+  }
+
+  .booking-quote__count,
+  .booking-quote__hours,
+  .booking-quote__guests {
+    font-size: var(--book-desk-ui-sm);
+  }
+
+  .booking-quote__continue {
+    margin: 0;
+    min-height: 3.5rem;
+    font-size: var(--book-desk-btn);
+    border-radius: 0.55rem;
+  }
+
+  .booking-quote__fine {
+    font-size: var(--book-desk-ui-sm);
+  }
+
+  .booking-quote__amount {
+    font-size: 2.35rem;
   }
 }
 
@@ -3646,3 +3765,129 @@
   height: 1rem;
 }
 
+
+/* Desktop quote overrides (must follow base .booking-quote rules) */
+@media (min-width: 960px) {
+  .page-booking-preview {
+    --book-desk-ui: 22px;
+    --book-desk-ui-sm: 18px;
+    --book-desk-ui-lg: 28px;
+    --book-desk-header: 64px;
+    --book-desk-control-h: 56px;
+    --book-desk-btn: 20px;
+  }
+
+  .booking-step.booking-quote .booking-quote__inner {
+    width: min(92%, 68rem);
+    max-width: 68rem;
+    height: auto;
+    min-height: 100%;
+    margin-inline: auto;
+    padding: clamp(2.75rem, 7vh, 5rem) 0 clamp(2rem, 5vh, 3.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 0.8fr);
+    grid-template-areas:
+      \"title title\"
+      \"echo echo\"
+      \"switch switch\"
+      \"card dock\";
+    column-gap: clamp(1.75rem, 3.5vw, 3rem);
+    row-gap: 0.95rem;
+    align-content: center;
+  }
+
+  .booking-step.booking-quote .booking-question {
+    grid-area: title;
+    font-size: var(--book-desk-header) !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.035em;
+    max-width: none;
+  }
+
+  .page-booking-preview .booking-quote__echo {
+    grid-area: echo;
+    margin: 0;
+    font-size: var(--book-desk-ui);
+    line-height: 1.35;
+  }
+
+  .page-booking-preview .booking-quote__switch {
+    grid-area: switch;
+    width: min(100%, 30rem);
+    margin: 0.75rem 0 0.4rem;
+    padding: 0.4rem;
+  }
+
+  .page-booking-preview .booking-quote__opt {
+    height: 3.15rem;
+    font-size: var(--book-desk-ui-sm);
+  }
+
+  .page-booking-preview .booking-quote__card {
+    grid-area: card;
+    margin-top: 0;
+    padding: 1.75rem 1.6rem 1.55rem;
+    border-radius: 1.35rem;
+  }
+
+  .page-booking-preview .booking-quote__name {
+    font-size: var(--book-desk-ui-lg);
+  }
+
+  .page-booking-preview .booking-quote__blurb {
+    font-size: var(--book-desk-ui-sm);
+  }
+
+  .page-booking-preview .booking-quote__list {
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .page-booking-preview .booking-quote__list li {
+    font-size: var(--book-desk-ui-sm);
+    padding-left: 1.6rem;
+  }
+
+  .page-booking-preview .booking-quote__dock {
+    grid-area: dock;
+    margin-top: 0;
+    padding-top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1rem;
+  }
+
+  .page-booking-preview .booking-quote__price {
+    margin: 0;
+  }
+
+  .page-booking-preview .booking-quote__party {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.85rem;
+  }
+
+  .page-booking-preview .booking-quote__pill .booking-quote__count,
+  .page-booking-preview .booking-quote__count,
+  .page-booking-preview .booking-quote__hours,
+  .page-booking-preview .booking-quote__guests {
+    font-size: var(--book-desk-ui-sm);
+  }
+
+  .page-booking-preview .booking-quote__continue {
+    margin: 0;
+    min-height: 3.65rem;
+    font-size: var(--book-desk-btn);
+    border-radius: 0.55rem;
+  }
+
+  .page-booking-preview .booking-quote__fine {
+    margin-top: 0;
+    font-size: var(--book-desk-ui-sm);
+  }
+
+  .page-booking-preview .booking-quote__amount {
+    font-size: 2.5rem;
+  }
+}

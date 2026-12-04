@@ -428,7 +428,6 @@
               '<div class="booking-step__inner booking-step__inner--welcome">' +
                 '<div class="booking-welcome__lockup">' +
                 '<h1 class="booking-question">Tell us about <br>your event.</h1>' +
-                '<p class="booking-welcome__subtitle">Rough numbers are totally fine. You can fine-tune everything on the next screen.</p>' +
                 '<div class="booking-welcome__card">' +
                   welcomeQuestion('email', 'Where should we contact you?', welcomeField({
                     id: 'booking-welcome-email',
