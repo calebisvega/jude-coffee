@@ -4,6 +4,7 @@
 
 - **Production Book is still Flashquotes** on `/contact`. `/book` redirects there. Cutover not done yet.
 - **Customer first-party intake (Cortado-wired):** `/book-preview` — unlinked, `noindex`. Posts to `/api/leads` → Cortado.
+- **Desktop Book (≥960px):** full-viewport split (form + atmosphere/estimate). Phone chrome only below 960px. Not cut over from Flashquotes yet.
 - **Staff live quote + optional lead:** `/live-quote` — unlinked, `noindex`. Calculator + optional “Send to Cortado”.
 - Pages secret: `CORTADO_API_KEY` on the Cloudflare Pages project.
 - Packages shown as **Base / Signature / Curated** on book-preview (ids `lean` / `standard` / `premium`).

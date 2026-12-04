@@ -2595,18 +2595,170 @@
   }
 }
 
-/* Full-page / desktop split (used once we drop the phone chrome) */
-@media (min-width: 900px) {
-  .booking-app.is-split {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+/* Desktop Book — full viewport, form + atmosphere split (no phone chrome) */
+@media (min-width: 960px) {
+  .page-booking-preview {
+    --booking-header-top: 1.15rem;
+    --booking-question-size: 1.85rem;
+    --booking-welcome-size: 72px;
+    --booking-welcome-leading: 62px;
+    --booking-welcome-offset: 8.5rem;
+    --booking-path-bottom: 4.5rem;
+    --booking-tier-title: 2.35rem;
+    --booking-tier-price: 2.05rem;
+    --booking-question-max: 28rem;
+    padding: 0;
+    gap: 0;
+    min-height: 100dvh;
+    justify-content: stretch;
+    align-items: stretch;
+    background: #141914;
   }
 
-  .booking-app.is-split .booking-pane--media {
+  .page-booking-preview .preview-note {
+    position: absolute;
+    z-index: 30;
+    top: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(40rem, calc(100% - 2rem));
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(20, 25, 20, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+  }
+
+  .page-booking-preview .booking-status,
+  .page-booking-preview .booking-home-bar {
+    display: none !important;
+  }
+
+  .booking-phone {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .booking-app {
+    border-radius: 0;
+    grid-template-columns: minmax(0, 1.08fr) minmax(22rem, 0.92fr);
+  }
+
+  .booking-pane--media {
     display: block;
+  }
+
+  .booking-app.is-welcome,
+  .booking-app.is-path {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booking-app.is-welcome .booking-pane--media,
+  .booking-app.is-path .booking-pane--media {
+    display: none;
+  }
+
+  .booking-top {
+    left: clamp(1.5rem, 3vw, 2.5rem);
+    right: clamp(1.5rem, 3vw, 2.5rem);
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .booking-logo {
+    display: block;
+  }
+
+  .booking-logo img {
+    height: 2.65rem;
+    width: auto;
+  }
+
+  .booking-app.is-welcome .booking-logo,
+  .booking-app.is-path .booking-logo,
+  .booking-app.is-quiet .booking-logo {
+    display: none;
+  }
+
+  .booking-estimate {
+    position: static;
+    text-align: right;
+  }
+
+  .booking-tiers {
+    position: absolute;
+    left: 50%;
+    top: 4.35rem;
+    transform: translateX(-50%);
+  }
+
+  .booking-nav {
+    left: clamp(1.5rem, 3vw, 2.5rem);
+    right: clamp(1.5rem, 3vw, 2.5rem);
+    bottom: 1.35rem;
+    justify-content: flex-start;
+  }
+
+  .booking-step {
+    padding: 7.5rem clamp(1.5rem, 4vw, 3rem) 6.5rem;
+  }
+
+  .booking-app.has-tiers .booking-step {
+    padding-top: 11.5rem;
+  }
+
+  .booking-step__inner {
+    margin-inline: 0;
+  }
+
+  .booking-media__panel {
+    left: 1.5rem;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    padding: 1.15rem 1.2rem 1.2rem;
+    border-radius: 1rem;
+  }
+
+  .booking-media__amount {
+    font-size: clamp(2.25rem, 3.5vw, 3rem);
+  }
+
+  .booking-media__copy {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .booking-stage {
+    padding-left: clamp(1.5rem, 4vw, 3rem);
+    padding-right: clamp(1.5rem, 4vw, 3rem);
   }
 
   .booking-app.is-split .booking-question {
     --booking-question-size: 1.85rem;
+  }
+
+  .booking-step[data-step='path'] {
+    padding-left: clamp(2rem, 8vw, 7rem);
+    padding-right: clamp(2rem, 8vw, 7rem);
+  }
+
+  .booking-step[data-step='path'] .booking-step__inner--fill,
+  .booking-step[data-step='path'] .booking-quote,
+  .booking-step[data-step='followup'] .booking-step__inner {
+    max-width: min(36rem, 100%);
+  }
+
+  .booking-step[data-step='followup'] .booking-step__inner {
+    margin-inline: 0;
   }
 }
 

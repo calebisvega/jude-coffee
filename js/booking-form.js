@@ -222,6 +222,8 @@
   var mediaAmount = document.getElementById('booking-media-amount');
   var mediaCopy = document.getElementById('booking-media-copy');
   var mediaEyebrow = document.getElementById('booking-media-eyebrow');
+  var mediaImg = document.getElementById('booking-media-img');
+  var desktopSplitMq = window.matchMedia ? window.matchMedia('(min-width: 960px)') : null;
 
   function el(html) {
     var wrap = document.createElement('div');
@@ -2021,6 +2023,14 @@
     if (mediaAmount) mediaAmount.textContent = text;
   }
 
+  function syncDesktopMedia() {
+    if (!mediaImg) return;
+    var tier = tierById(state.tier);
+    var nextSrc = (tier && tier.image) || '/images/book-latte.jpg';
+    if (mediaImg.getAttribute('src') === nextSrc) return;
+    mediaImg.setAttribute('src', nextSrc);
+  }
+
   function syncChrome() {
     var step = currentStep();
     var countable = steps.filter(function (s) { return s.id !== 'welcome' && s.id !== 'done'; });
@@ -2033,10 +2043,15 @@
     prevBtn.disabled = index <= 0;
     nextBtn.disabled = !step || step.id === 'done';
     var app = document.getElementById('booking-app');
-    app.classList.toggle('is-welcome', Boolean(step && step.id === 'welcome'));
-    app.classList.toggle('is-path', Boolean(step && step.id === 'path'));
+    var isDesktop = Boolean(desktopSplitMq && desktopSplitMq.matches);
+    var isWelcome = Boolean(step && step.id === 'welcome');
+    var isPath = Boolean(step && step.id === 'path');
     var quiet = Boolean(step && (step.id === 'path' || step.id === 'followup' || step.id === 'budget' || step.id === 'done'));
+    app.classList.toggle('is-welcome', isWelcome);
+    app.classList.toggle('is-path', isPath);
     app.classList.toggle('is-quiet', quiet);
+    app.classList.toggle('is-split', isDesktop && !isWelcome && !isPath);
+    document.body.classList.toggle('booking-desktop', isDesktop);
     if (step && step.id === 'path') {
       var pathNode = stage.querySelector('[data-step="path"].is-active') || stage.querySelector('[data-step="path"]');
       if (pathNode) bindPathReveal(pathNode);
@@ -2044,10 +2059,11 @@
     var showTiers = state.tier && step && !quiet && step.id !== 'welcome';
     tiersEl.hidden = !showTiers;
     tiersEl.classList.toggle('is-visible', showTiers);
-    document.getElementById('booking-app').classList.toggle('has-tiers', showTiers);
+    app.classList.toggle('has-tiers', showTiers);
     Array.prototype.forEach.call(tiersEl.querySelectorAll('[data-tier]'), function (btn) {
       btn.classList.toggle('is-active', btn.getAttribute('data-tier') === state.tier);
     });
+    syncDesktopMedia();
     refreshEstimate();
   }
 
@@ -2640,6 +2656,17 @@
   });
   stage.addEventListener('focusout', onStageBlur);
   stage.addEventListener('keydown', onStageKey);
+
+  function onDesktopSplitChange() {
+    syncChrome();
+  }
+  if (desktopSplitMq) {
+    if (typeof desktopSplitMq.addEventListener === 'function') {
+      desktopSplitMq.addEventListener('change', onDesktopSplitChange);
+    } else if (typeof desktopSplitMq.addListener === 'function') {
+      desktopSplitMq.addListener(onDesktopSplitChange);
+    }
+  }
 
   mount();
 })();
