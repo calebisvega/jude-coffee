@@ -1,0 +1,25 @@
+---
+description: Jude form dry-run test email and Cortado-only inquiry pipeline
+alwaysApply: true
+---
+
+# Form testing & inquiry pipeline
+
+## Test email (dry-run)
+
+Use **`info@judecoffee.com`** when testing any Jude inquiry form (booking widget, contact, reach-out).
+
+- The submit UX should still succeed (thank-you / “We’ve got it”).
+- **Do not** create a Cortado lead.
+- **Do not** send Formspree or any other inquiry email.
+- Enforced in `functions/api/leads.js` (`TEST_EMAILS`) and mirrored client-side in `js/booking-form.js` / `js/main.js`.
+
+When adding new lead destinations, keep this short-circuit — never let the test address hit production CRM/email.
+
+## No website inquiry emails
+
+Quote/message intake goes **only through Cortado** via `POST /api/leads`.
+
+- Do **not** reintroduce Formspree (or similar) for contact/reach-out/booking.
+- Contact and reach-out forms post JSON to `/api/leads`; booking uses the same API from `js/booking-form.js`.
+- Real notifications come from Cortado, not from the static site.

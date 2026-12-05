@@ -6,6 +6,9 @@
 
 const CORTADO_LEADS_URL = 'https://api.cortado.pro/api/v1/ext/leads';
 
+/** Site-owned addresses used to dry-run the booking UI without creating leads. */
+const TEST_EMAILS = new Set(['info@judecoffee.com']);
+
 function json(status, body) {
   return new Response(JSON.stringify(body), {
     status,
@@ -14,6 +17,16 @@ function json(status, body) {
       'cache-control': 'no-store'
     }
   });
+}
+
+function isTestEmail(email) {
+  return TEST_EMAILS.has(String(email || '').trim().toLowerCase());
+}
+
+function isoDateDaysFromNow(days) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
 }
 
 function trim(value, max) {
@@ -99,9 +112,16 @@ function buildAdditionalInfo(body) {
 
 function buildPayload(body) {
   const email = trim(body.customer_email || body.email, 320);
-  const eventDate = trim(body.event_date || body.date, 32);
-  if (!email || !eventDate) {
-    return { error: 'customer_email and event_date are required' };
+  if (!email) {
+    return { error: 'customer_email is required' };
+  }
+
+  // Reach-out / message forms may omit a date; Cortado still requires one.
+  let eventDate = trim(body.event_date || body.date, 32);
+  let dateWasDefaulted = false;
+  if (!eventDate) {
+    eventDate = isoDateDaysFromNow(30);
+    dateWasDefaulted = true;
   }
 
   const payload = {
@@ -143,8 +163,18 @@ function buildPayload(body) {
   );
   if (location) payload.event_location = location;
 
-  const additional = buildAdditionalInfo(body);
-  if (additional) payload.additional_info = additional;
+  let additional = buildAdditionalInfo(body);
+  const message = trim(body.message, 4000);
+  if (message) {
+    additional = additional
+      ? additional + '\n' + message
+      : message;
+  }
+  if (dateWasDefaulted) {
+    const note = 'General website inquiry (no event date provided; placeholder date used).';
+    additional = additional ? note + '\n' + additional : note;
+  }
+  if (additional) payload.additional_info = additional.slice(0, 5000);
 
   const attribution = {};
   const attrs = body.attribution && typeof body.attribution === 'object' ? body.attribution : body;
@@ -168,15 +198,6 @@ function buildPayload(body) {
 }
 
 export async function onRequestPost(context) {
-  const apiKey = context.env && context.env.CORTADO_API_KEY;
-  if (!apiKey) {
-    return json(503, {
-      ok: false,
-      error: 'intake_unconfigured',
-      message: 'CORTADO_API_KEY is not set on this Pages project.'
-    });
-  }
-
   let body;
   try {
     body = await context.request.json();
@@ -187,9 +208,40 @@ export async function onRequestPost(context) {
     return json(400, { ok: false, error: 'invalid_body', message: 'Body must be a JSON object.' });
   }
 
+  // Honeypot — pretend success so bots think it worked.
+  if (trim(body._gotcha || body.gotcha || body.website, 200)) {
+    return json(202, {
+      ok: true,
+      status: 'accepted',
+      skipped: true,
+      reason: 'honeypot'
+    });
+  }
+
   const built = buildPayload(body);
   if (built.error) {
     return json(400, { ok: false, error: 'invalid_field', message: built.error });
+  }
+
+  // Dry-run: site test address never creates a Cortado lead or triggers email.
+  // Runs before the API-key check so local/UI testing still works.
+  if (isTestEmail(built.payload.customer_email)) {
+    return json(202, {
+      ok: true,
+      status: 'accepted',
+      skipped: true,
+      reason: 'test_email',
+      submission_id: null
+    });
+  }
+
+  const apiKey = context.env && context.env.CORTADO_API_KEY;
+  if (!apiKey) {
+    return json(503, {
+      ok: false,
+      error: 'intake_unconfigured',
+      message: 'CORTADO_API_KEY is not set on this Pages project.'
+    });
   }
 
   const idempotency =

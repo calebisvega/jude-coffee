@@ -1865,6 +1865,10 @@
     return key;
   }
 
+  function isJudeTestEmail(email) {
+    return String(email || '').trim().toLowerCase() === 'info@judecoffee.com';
+  }
+
   function buildIntakePayload() {
     var tier = tierById(state.tier);
     var params = new URLSearchParams(window.location.search || '');
@@ -1934,6 +1938,14 @@
         error: 'invalid_field',
         message: 'Email and event date are required.'
       });
+    }
+    // Dry-run: info@judecoffee.com never hits Cortado (server also enforces).
+    if (isJudeTestEmail(state.contactEmail)) {
+      state.submitted = true;
+      state.submitStatus = 'accepted';
+      state.submissionId = '';
+      paintDone();
+      return Promise.resolve({ ok: true, skipped: true, reason: 'test_email' });
     }
     state.submitStatus = 'sending';
     paintDone();
