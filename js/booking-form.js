@@ -111,6 +111,14 @@
     { id: 'specialty_drink', title: 'Custom drink', image: '/images/book-hand.jpg' }
   ];
 
+  var FOLLOWUP_ADDONS = [
+    { id: 'stamp', title: 'Custom stamp' },
+    { id: 'specialty_drink', title: 'Custom specialty drink' },
+    { id: 'menu_design', title: 'Custom menu' }
+  ];
+
+  var FOLLOWUP_MEET = { id: 'google-meet', title: 'Google Meet' };
+
   var COLLAB_MAILTO = 'mailto:info@judecoffee.com?subject=' +
     encodeURIComponent('Event budget') +
     '&body=' +
@@ -161,11 +169,14 @@
   ];
 
   var LENGTH_CHOICES = [
-    { id: '1', label: '1 hr', hours: 1 },
-    { id: '2', label: '2 hr', hours: 2 },
-    { id: '3', label: '3 hr', hours: 3 },
-    { id: '4-plus', label: '4+ hr', hours: 4 }
+    { id: '1', label: '1', hours: 1 },
+    { id: '2', label: '2', hours: 2 },
+    { id: '3', label: '3', hours: 3 },
+    { id: '4', label: '4', hours: 4 }
   ];
+
+  /** Flip to true when Caleb asks to resume Cortado intake. */
+  var CORTADO_INTAKE_ENABLED = true;
 
   var state = {
     tier: null,
@@ -189,9 +200,11 @@
     partialCaptured: false,
     submitted: false,
     submitStatus: '',
-    submissionId: ''
+    submissionId: '',
+    submitRevision: 0
   };
 
+  if (!state.tier) state.tier = 'standard';
   if (teamQuote) {
     state.tier = 'standard';
     state.guestCount = '50';
@@ -248,10 +261,11 @@
     return '<h2 class="booking-question">' + title + '</h2>';
   }
 
-  function sheetMedia() {
+  function sheetMedia(src) {
+    var image = src || '/images/book-latte.jpg';
     return (
       '<span class="booking-quote__media" aria-hidden="true">' +
-        '<img src="/images/IMG_2992.jpg" alt="" width="1037" height="684">' +
+        '<img src="' + image + '" alt="" width="1200" height="800">' +
         '<span class="booking-quote__shade"></span>' +
       '</span>'
     );
@@ -260,7 +274,7 @@
   function welcomeNextButton() {
     return (
       '<button type="button" class="booking-welcome__next" data-welcome-next hidden aria-label="Next question">' +
-        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</button>'
     );
   }
@@ -287,15 +301,19 @@
     if (opts.suggest) {
       control =
         '<span class="booking-welcome__suggest">' +
-          input +
+          '<span class="booking-welcome__input-row">' +
+            input +
+            welcomeNextButton() +
+          '</span>' +
           '<ul class="booking-welcome__suggest-list" id="' + opts.id + '-list" role="listbox" hidden></ul>' +
         '</span>';
+    } else {
+      control =
+        '<span class="booking-welcome__input-row">' +
+          control +
+          welcomeNextButton() +
+        '</span>';
     }
-    control =
-      '<span class="booking-welcome__input-row">' +
-        control +
-        welcomeNextButton() +
-      '</span>';
     return (
       '<label class="booking-welcome__field" for="' + opts.id + '">' +
         '<span class="booking-welcome__field-label">' + opts.label + '</span>' +
@@ -421,10 +439,26 @@
     if (teamQuote) return [{ id: 'path' }, { id: 'budget' }];
     return [
       { id: 'welcome' },
-      { id: 'path' },
-      { id: 'followup' },
-      { id: 'done' }
+      { id: 'followup' }
     ];
+  }
+
+  function followupCheckBox(item, attr) {
+    var on = state.addOns.indexOf(item.id) >= 0;
+    return (
+      '<button type="button" class="booking-sheet__addon' + (on ? ' is-on' : '') + '" ' + attr + '="' + item.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="booking-sheet__addon-check" aria-hidden="true">' +
+          '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.2 8.4 6.4 11.5 12.8 4.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '</span>' +
+        '<span class="booking-sheet__addon-label">' + escapeHtml(item.title) + '</span>' +
+      '</button>'
+    );
+  }
+
+  function followupAddonBoxes() {
+    return FOLLOWUP_ADDONS.map(function (item) {
+      return followupCheckBox(item, 'data-addon');
+    }).join('');
   }
 
   function renderStep(step) {
@@ -444,6 +478,9 @@
               '<div class="booking-welcome__progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="Booking progress">' +
                 '<span class="booking-welcome__progress-fill"></span>' +
               '</div>' +
+              '<a class="booking-welcome__logo" href="/" aria-label="Jude \u2014 Home">' +
+                '<img src="/images/logo-cream.png" alt="" width="220" height="151">' +
+              '</a>' +
               '<div class="booking-step__inner booking-step__inner--welcome">' +
                 '<div class="booking-welcome__lockup">' +
                 '<h1 class="booking-question">Tell us about <br>your event.</h1>' +
@@ -466,12 +503,12 @@
                       '</span>' +
                     '</div>'
                   ) +
-                  welcomeQuestion('location', 'Where\u2019s it happening?', welcomeField({
+                  welcomeQuestion('location', 'Where\u2019s your event?', welcomeField({
                     id: 'booking-welcome-place',
-                    label: 'Where\u2019s it happening?',
+                    label: 'Where\u2019s your event?',
                     type: 'text',
                     autocomplete: 'street-address',
-                    placeholder: 'City or address',
+                    placeholder: 'Street address or city',
                     suggest: true,
                     value: state.locationAddress
                   })) +
@@ -489,8 +526,7 @@
                   ) +
                   '<div class="booking-welcome__finish' + (welcomeReady() ? ' is-open' : '') + '">' +
                     '<div class="booking-welcome__finish-clip">' +
-                      '<button type="button" class="booking-ok booking-welcome__estimate' + (welcomeReady() ? ' is-ready' : '') + '" data-ok' + (welcomeReady() ? '' : ' disabled') + '>See your quote</button>' +
-                      '<p class="booking-welcome__reassure">Free estimate, no commitment.</p>' +
+                      '<button type="button" class="booking-ok booking-welcome__estimate' + (welcomeReady() ? ' is-ready' : '') + '" data-ok' + (welcomeReady() ? '' : ' disabled') + '>Inquire for your custom quote.</button>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
@@ -588,17 +624,51 @@
         break;
       case 'followup':
         node = el(
-          '<section class="booking-step booking-sheet" data-step="followup">' +
-            sheetMedia() +
+          '<section class="booking-step booking-sheet booking-sheet--thanks" data-step="followup">' +
+            sheetMedia('/images/book-espresso.jpg') +
             '<div class="booking-quote__inner booking-sheet__inner">' +
-              questionTitle('Who\u2019s this for?') +
-              '<p class="booking-sheet__sub">Optional. Your email is enough if you\u2019d rather we just reply there.</p>' +
-              '<label class="booking-sheet__field"><span>Name</span><input id="booking-follow-name" type="text" autocomplete="name" placeholder="Jane" value="' + escapeHtml(state.contactName) + '"></label>' +
-              '<label class="booking-sheet__field"><span>Phone, if you want a call</span><input id="booking-follow-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(863) 555-0100" value="' + escapeHtml(state.contactPhone) + '"></label>' +
-              '<label class="booking-sheet__field"><span>Anything else we should know?</span><textarea id="booking-follow-note" rows="3" placeholder="Venue, event type, timing">' + escapeHtml(state.contactNote) + '</textarea></label>' +
-              '<p class="booking-error" data-error hidden></p>' +
-              '<button type="button" class="booking-quote__continue" data-goto="done">Send this to the Jude team</button>' +
-              '<button type="button" class="booking-sheet__skip" data-goto="done">Skip for now</button>' +
+              '<div class="booking-sheet__thanks">' +
+                '<h1 class="booking-sheet__thanks-title">Thank you' + (firstName() ? ', ' + escapeHtml(firstName()) : '') + '</h1>' +
+                '<p class="booking-sheet__thanks-lead">Our team will be in touch within 1\u20132 business days with a custom quote tailored to your event.</p>' +
+              '</div>' +
+              '<div class="booking-sheet__optional">' +
+                '<div class="booking-sheet__optional-head">' +
+                  '<h2 class="booking-sheet__optional-title">Optional</h2>' +
+                  '<p class="booking-sheet__sub">' +
+                    '<span>We believe hospitality is done best through</span>' +
+                    '<span>relationship, so if you\u2019re willing, drop your</span>' +
+                    '<span>number or select Google Meet down below.</span>' +
+                    '<span>We\u2019d love to understand your need, budget,</span>' +
+                    '<span>and how we best can work together to serve</span>' +
+                    '<span>at your event.</span>' +
+                  '</p>' +
+                '</div>' +
+                '<div class="booking-sheet__optional-row">' +
+                  '<div class="booking-sheet__meet">' +
+                    '<h3 class="booking-sheet__addons-title booking-sheet__field-label">Interested in a meet?</h3>' +
+                    '<div class="booking-sheet__meet-stack" role="group" aria-label="Meet details">' +
+                      '<input id="booking-follow-name" class="booking-sheet__meet-input" type="text" autocomplete="name" aria-label="Name" placeholder="Name" value="' + escapeHtml(state.contactName) + '">' +
+                      '<input id="booking-follow-phone" class="booking-sheet__meet-input" type="tel" autocomplete="tel" inputmode="tel" aria-label="Phone" placeholder="Phone" value="' + escapeHtml(state.contactPhone) + '">' +
+                      followupCheckBox(FOLLOWUP_MEET, 'data-addon') +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="booking-sheet__field booking-sheet__field--note">' +
+                    '<label class="booking-sheet__field-label" for="booking-follow-note">Anything else we should know?</label>' +
+                    '<textarea id="booking-follow-note" rows="3" placeholder="Venue, event type, timing">' + escapeHtml(state.contactNote) + '</textarea>' +
+                  '</div>' +
+                  '<div class="booking-sheet__addons">' +
+                    '<h3 class="booking-sheet__addons-title booking-sheet__field-label">Interested in add-ons?</h3>' +
+                    '<div class="booking-sheet__addon-list" role="group" aria-label="Add-ons">' +
+                      followupAddonBoxes() +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<p class="booking-error" data-error hidden></p>' +
+                '<div class="booking-sheet__optional-actions">' +
+                  '<button type="button" class="booking-quote__continue booking-sheet__continue" data-follow-send>Send these details</button>' +
+                  '<a class="booking-sheet__skip" href="/">Back to the main site</a>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
           '</section>'
         );
@@ -690,10 +760,12 @@
   }
 
   function partyBits() {
-    var hours = Math.max(0, Math.round(parseFloat(state.durationHours) || 0));
+    var hours = Math.max(0, parseFloat(state.durationHours) || 0);
+    hours = Math.round(hours * 2) / 2;
     var guests = Math.max(0, parseInt(state.guestCount, 10) || 0);
+    var hoursText = hours % 1 === 0 ? String(hours) : String(hours);
     return {
-      hours: String(hours),
+      hours: hoursText,
       guests: String(guests),
       hoursLabel: hours === 1 ? 'hour' : 'hours',
       guestsLabel: guests === 1 ? 'guest' : 'guests'
@@ -1198,7 +1270,7 @@
     var lengthChoice = lengthChoiceById(state.hoursChoice);
     if (guestRange) facts.push(escapeHtml(guestRange.label) + ' guests');
     else if (state.guestCount) facts.push(state.guestCount + ' guests');
-    if (lengthChoice) facts.push(lengthChoice.id === '4-plus' ? '4+ hours' : (lengthChoice.hours === 1 ? '1 hour' : lengthChoice.hours + ' hours'));
+    if (lengthChoice) facts.push(lengthChoice.hours === 1 ? '1 hour' : lengthChoice.hours + ' hours');
     else if (state.durationHours) facts.push(state.durationHours + ' hours');
     if (state.eventDate) facts.push(formatEventDate(state.eventDate));
     if (state.locationAddress) facts.push(escapeHtml(state.locationAddress));
@@ -1418,7 +1490,7 @@
     if (id === 'email') return state.contactEmail || 'Where should we contact you?';
     if (id === 'date') return shortEventDate(state.eventDate) || 'When\u2019s the event?';
     if (id === 'location') {
-      return state.locationAddress || state.eventCity || state.eventZip || 'Where\u2019s it happening?';
+      return state.locationAddress || state.eventCity || state.eventZip || 'Where\u2019s your event?';
     }
     if (id === 'guests') {
       var guests = parseInt(state.guestCount, 10);
@@ -1437,10 +1509,8 @@
     if (id === 'length') {
       var hours = parseFloat(state.durationHours);
       if (hours > 0) {
-        if (hours >= 4 && state.hoursChoice === '4-plus') return '4+ hours';
         if (hours === 1) return '1 hour';
-        if (hours % 1 === 0.5) return hours + ' hours';
-        return hours === Math.floor(hours) ? (hours + ' hours') : (hours + ' hours');
+        return hours + ' hours';
       }
       return 'How long should we serve?';
     }
@@ -1525,12 +1595,10 @@
   }
 
   function setHoursExact(hours) {
-    var h = Math.round(hours * 2) / 2;
+    var h = Math.round(Number(hours) * 2) / 2;
     h = Math.max(1, Math.min(4, h));
     state.durationHours = String(h);
-    if (h >= 4) state.hoursChoice = '4-plus';
-    else if (h % 1 === 0) state.hoursChoice = String(h);
-    else state.hoursChoice = String(Math.floor(h));
+    state.hoursChoice = h % 1 === 0 ? String(h) : String(h);
   }
 
   function guestValueFromBar(bar, clientX) {
@@ -1552,20 +1620,35 @@
     return Math.round(raw * 2) / 2;
   }
 
-  function paintScrubBar(bar, label, activeIndex) {
+  function paintScrubBar(bar, label, clientX, opts) {
     var scrub = bar.querySelector('[data-scrub-value]');
     var stops = bar.querySelectorAll('.booking-welcome__bar-stop');
+    var rect = bar.getBoundingClientRect();
+    var hours = opts && opts.hours != null ? Number(opts.hours) : NaN;
+    var wholeHours = Number.isFinite(hours) && hours % 1 === 0;
+    var kind = bar.getAttribute('data-scrub') || '';
     bar.classList.add('is-scrubbing');
-    Array.prototype.forEach.call(stops, function (stop, i) {
-      stop.classList.toggle('is-dim', activeIndex >= 0 && i !== activeIndex);
-      stop.classList.toggle('is-selected', i === activeIndex);
+    Array.prototype.forEach.call(stops, function (stop) {
+      var stopHours = parseFloat(stop.getAttribute('data-length') || '');
+      var onWhole = kind === 'hours' && wholeHours && stopHours === hours;
+      stop.classList.toggle('is-dim', !onWhole);
+      stop.classList.toggle('is-selected', onWhole);
     });
     if (scrub) {
-      scrub.hidden = false;
-      scrub.textContent = label;
-      if (activeIndex >= 0 && stops[activeIndex]) {
-        var stop = stops[activeIndex];
-        scrub.style.left = (stop.offsetLeft + stop.offsetWidth / 2) + 'px';
+      if (kind === 'hours' && wholeHours) {
+        scrub.hidden = true;
+        scrub.textContent = '';
+        scrub.style.left = '';
+      } else {
+        scrub.hidden = false;
+        if (kind === 'hours') {
+          scrub.textContent = label + (Number(label) === 1 ? ' hr' : ' hrs');
+        } else {
+          scrub.textContent = label;
+        }
+        var pad = 18;
+        var x = Math.max(pad, Math.min(rect.width - pad, clientX - rect.left));
+        scrub.style.left = x + 'px';
       }
     }
   }
@@ -1579,6 +1662,7 @@
     if (scrub) {
       scrub.hidden = true;
       scrub.textContent = '';
+      scrub.style.left = '';
     }
   }
 
@@ -1611,22 +1695,13 @@
         if (kind === 'guests') {
           var guests = guestValueFromBar(bar, event.clientX);
           setGuestExact(guests);
-          var gIndex = 0;
-          var gi;
-          for (gi = 0; gi < GUEST_RANGES.length; gi++) {
-            if (GUEST_RANGES[gi].id === state.guestRange) gIndex = gi;
-          }
-          paintScrubBar(bar, guests + ' guests', gIndex);
-          paintWelcomeChips(bar, state.guestRange);
+          paintScrubBar(bar, String(guests), event.clientX);
           return;
         }
         if (kind === 'hours') {
           var hours = hoursValueFromBar(bar, event.clientX);
           setHoursExact(hours);
-          var hIndex = hours >= 4 ? 3 : Math.max(0, Math.round(hours) - 1);
-          var label = hours === 1 ? '1 hr' : (hours + ' hr');
-          paintScrubBar(bar, label, hIndex);
-          paintWelcomeChips(bar, state.hoursChoice);
+          paintScrubBar(bar, String(hours), event.clientX, { hours: hours });
         }
       }
 
@@ -1652,9 +1727,17 @@
           var stop = bar.querySelectorAll('.booking-welcome__bar-stop')[indexFromEvent(event || { clientX: startX, clientY: 0 })];
           if (stop) stop.click();
         } else {
+          if (kind === 'hours') {
+            setHoursExact(parseFloat(state.durationHours) || 1);
+          } else if (kind === 'guests') {
+            setGuestExact(parseInt(state.guestCount, 10) || 10);
+          }
+          welcomeHold = '';
           clearScrubBar(bar);
           paintWelcomeChips(bar, kind === 'guests' ? state.guestRange : state.hoursChoice);
+          syncWelcomeIntoLaterSteps();
           syncWelcomeArrow();
+          refreshEstimate();
         }
         pointerId = null;
         moved = false;
@@ -1740,7 +1823,7 @@
     });
   }
 
-  function advanceWelcomeFrom(questionEl) {
+  function advanceWelcomeFrom(questionEl, nextBtn) {
     var steps = welcomeSteps();
     var id = questionEl && questionEl.getAttribute('data-welcome-q');
     var index = -1;
@@ -1748,17 +1831,26 @@
     for (i = 0; i < steps.length; i++) {
       if (steps[i].id === id) index = i;
     }
-    welcomeHold = '';
-    if (index >= 0 && index < steps.length - 1) {
-      welcomeHold = steps[index + 1].id;
+    function finishAdvance() {
+      if (nextBtn) nextBtn.classList.remove('is-turning');
+      welcomeHold = '';
+      if (index >= 0 && index < steps.length - 1) {
+        welcomeHold = steps[index + 1].id;
+      }
+      syncWelcomeArrow();
+      var node = activeNode();
+      var nextQ = node && welcomeHold && node.querySelector('[data-welcome-q="' + welcomeHold + '"]');
+      var nextInput = nextQ && nextQ.querySelector('input, button.booking-welcome__date-btn, .booking-welcome__bar');
+      if (nextInput && typeof nextInput.focus === 'function') {
+        window.setTimeout(function () { nextInput.focus(); }, 60);
+      }
     }
-    syncWelcomeArrow();
-    var node = activeNode();
-    var nextQ = node && node.querySelector('[data-welcome-q="' + welcomeHold + '"]');
-    var nextInput = nextQ && nextQ.querySelector('input, button.booking-welcome__date-btn, .booking-welcome__bar');
-    if (nextInput && typeof nextInput.focus === 'function') {
-      window.setTimeout(function () { nextInput.focus(); }, 80);
+    if (nextBtn) {
+      nextBtn.classList.add('is-turning');
+      window.setTimeout(finishAdvance, 220);
+      return;
     }
+    finishAdvance();
   }
 
   function syncWelcomeArrow(node) {
@@ -1853,6 +1945,7 @@
   }
 
   function intakeIdempotencyKey() {
+    // Stable across welcome + follow-up so Cortado keeps one lead.
     var stamp = [
       state.contactEmail || '',
       state.eventDate || '',
@@ -1912,20 +2005,33 @@
       duration_hours: state.durationHours,
       guest_count: state.guestCount,
       budget: state.budget || undefined,
-      additional_info: state.contactNote || undefined,
+      additional_info: (function () {
+        var bits = [];
+        if (state.contactNote) bits.push(state.contactNote);
+        if (state.addOns && state.addOns.length) {
+          var labels = FOLLOWUP_ADDONS.concat([FOLLOWUP_MEET]).filter(function (item) {
+            return state.addOns.indexOf(item.id) >= 0;
+          }).map(function (item) { return item.title; });
+          if (labels.length) bits.push('Interests: ' + labels.join(', '));
+        }
+        return bits.length ? bits.join('\n') : undefined;
+      })(),
       round_trip_miles: roundTripMiles,
       quoted_subtotal: quote.ready ? quote.quotedSubtotal : undefined,
       quoted_tax: quote.ready ? quote.tax : undefined,
       quoted_total: quote.ready ? quote.total : undefined,
       add_on_count:
         state.tier === 'premium' && Array.isArray(state.addOns) ? state.addOns.length : undefined,
-      quote_source: 'book-preview',
+      quote_source: 'reach-out',
       timezone: 'America/New_York',
       attribution: attribution
     };
   }
 
   function submitLeadToCortado() {
+    if (!CORTADO_INTAKE_ENABLED) {
+      return Promise.resolve({ ok: true, skipped: true, dryRun: true });
+    }
     if (teamQuote) {
       return Promise.resolve({ ok: true, skipped: true });
     }
@@ -1939,7 +2045,7 @@
         message: 'Email and event date are required.'
       });
     }
-    // Dry-run: info@judecoffee.com never hits Cortado (server also enforces).
+    // Dry-run: info@judecoffee.com never hits Cortado / never emails.
     if (isJudeTestEmail(state.contactEmail)) {
       state.submitted = true;
       state.submitStatus = 'accepted';
@@ -2076,7 +2182,7 @@
     if (!offer) return;
     state.tier = offer.tier;
     state.durationHours = String(offer.hours);
-    state.hoursChoice = offer.hours >= 4 ? '4-plus' : String(offer.hours);
+    setHoursExact(offer.hours);
     state.guestCount = String(offer.guests);
     state.guestRange = rangeForCount(offer.guests);
     state.budget = choice && choice.ceiling ? String(Math.min(choice.ceiling, 20000)) : '';
@@ -2156,8 +2262,13 @@
     var i = state.addOns.indexOf(id);
     if (i >= 0) state.addOns.splice(i, 1);
     else state.addOns.push(id);
+    var on = state.addOns.indexOf(id) >= 0;
     var btn = activeNode() && activeNode().querySelector('[data-addon="' + id + '"]');
-    if (btn) btn.classList.toggle('is-selected', state.addOns.indexOf(id) >= 0);
+    if (btn) {
+      btn.classList.toggle('is-selected', on);
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
     refreshEstimate();
   }
 
@@ -2267,7 +2378,7 @@
     app.classList.toggle('is-welcome', isWelcome);
     app.classList.toggle('is-path', isPath);
     app.classList.toggle('is-quiet', quiet);
-    app.classList.toggle('is-split', isDesktop && !isWelcome && !isPath);
+    app.classList.toggle('is-split', isDesktop && !isWelcome && !isPath && !quiet);
     document.body.classList.toggle('booking-desktop', isDesktop);
     if (step && step.id === 'path') {
       var pathNode = stage.querySelector('[data-step="path"].is-active') || stage.querySelector('[data-step="path"]');
@@ -2285,7 +2396,35 @@
   }
 
   function placeList(input) {
-    return input && input.parentNode ? input.parentNode.querySelector('.booking-welcome__suggest-list') : null;
+    var suggest = input && input.closest && input.closest('.booking-welcome__suggest');
+    return suggest ? suggest.querySelector('.booking-welcome__suggest-list') : null;
+  }
+
+  function playInquireCelebration(done) {
+    var existing = document.querySelector('.booking-inquire-burst');
+    if (existing) existing.remove();
+    var burst = document.createElement('div');
+    burst.className = 'booking-inquire-burst';
+    burst.setAttribute('aria-hidden', 'true');
+    burst.innerHTML =
+      '<img class="booking-inquire-burst__mug" src="/images/illus-mug-green.png" alt="" width="200" height="280">';
+    document.body.appendChild(burst);
+    document.body.classList.add('is-inquire-celebrating');
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        burst.classList.add('is-on');
+      });
+    });
+    window.setTimeout(function () {
+      if (typeof done === 'function') done();
+    }, 480);
+    window.setTimeout(function () {
+      burst.classList.add('is-out');
+    }, 780);
+    window.setTimeout(function () {
+      document.body.classList.remove('is-inquire-celebrating');
+      if (burst.parentNode) burst.parentNode.removeChild(burst);
+    }, 1180);
   }
 
   function hidePlaceSuggest(input) {
@@ -2300,14 +2439,32 @@
   function placeSuggestionLabel(row) {
     var address = row.address || {};
     var city = address.city || address.town || address.village || address.hamlet || address.municipality;
-    var state = address.state;
-    var road = address.road || address.pedestrian;
-    if (address.house_number && road && city && state) return address.house_number + ' ' + road + ', ' + city + ', ' + state;
-    if (road && city && state) return road + ', ' + city + ', ' + state;
-    if (city && state) return city + ', ' + state;
+    var region = address.state;
+    var road = address.road || address.pedestrian || address.residential;
+    if (address.house_number && road && city && region) {
+      return address.house_number + ' ' + road + ', ' + city + ', ' + region;
+    }
+    if (address.house_number && road && region) {
+      return address.house_number + ' ' + road + ', ' + region;
+    }
+    if (road && city && region) return road + ', ' + city + ', ' + region;
+    if (city && region) return city + ', ' + region;
     var parts = String(row.display_name || '').split(',').map(function (part) { return part.trim(); }).filter(Boolean);
-    if (parts.length >= 3 && /united states/i.test(parts[parts.length - 1])) return parts[0] + ', ' + parts[parts.length - 2];
-    return parts.slice(0, 2).join(', ');
+    if (parts.length >= 3 && /united states/i.test(parts[parts.length - 1])) {
+      return parts.slice(0, Math.min(3, parts.length - 1)).join(', ');
+    }
+    return parts.slice(0, 3).join(', ');
+  }
+
+  function placeSuggestRank(row) {
+    var address = row.address || {};
+    var type = String(row.type || row.class || '').toLowerCase();
+    var score = 0;
+    if (address.house_number) score += 40;
+    if (address.road || address.pedestrian || address.residential) score += 20;
+    if (type === 'house' || type === 'residential' || type === 'yes') score += 15;
+    if (/florida/i.test(String(row.display_name || ''))) score += 10;
+    return score;
   }
 
   function paintPlaceActive(list) {
@@ -2322,35 +2479,60 @@
   function renderPlaceSuggest(input, rows) {
     var list = placeList(input);
     var seen = {};
-    var labels = [];
+    var items = [];
     if (!list) return;
     rows.forEach(function (row) {
       var label = placeSuggestionLabel(row);
+      var lat = parseFloat(row.lat);
+      var lng = parseFloat(row.lon);
       if (!label || seen[label.toLowerCase()]) return;
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
       seen[label.toLowerCase()] = true;
-      labels.push(label);
+      items.push({ label: label, lat: lat, lng: lng, rank: placeSuggestRank(row) });
     });
-    labels.sort(function (a, b) {
-      return (/florida/i.test(a) ? 0 : 1) - (/florida/i.test(b) ? 0 : 1);
+    items.sort(function (a, b) {
+      return b.rank - a.rank;
     });
-    labels = labels.slice(0, 5);
-    if (!labels.length) {
+    items = items.slice(0, 6);
+    if (!items.length) {
       hidePlaceSuggest(input);
       return;
     }
     placeActive = -1;
-    list.innerHTML = labels.map(function (label) {
-      return '<li role="presentation"><button type="button" class="booking-welcome__suggest-option" role="option" data-place="' + escapeHtml(label) + '">' + escapeHtml(label) + '</button></li>';
+    list.innerHTML = items.map(function (item) {
+      return (
+        '<li role="presentation">' +
+          '<button type="button" class="booking-welcome__suggest-option" role="option"' +
+            ' data-place="' + escapeHtml(item.label) + '"' +
+            ' data-lat="' + item.lat + '"' +
+            ' data-lng="' + item.lng + '">' +
+            escapeHtml(item.label) +
+          '</button>' +
+        '</li>'
+      );
     }).join('');
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
   }
 
-  function applyPlaceSuggestion(input, label) {
+  function applyMilesFromCoords(lat, lng) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+    var oneWay = calc.haversineMiles(calc.ORIGIN.lat, calc.ORIGIN.lng, lat, lng);
+    state.locationMiles = Math.round(oneWay * 10) / 10;
+    state.locationStatus = 'ready';
+    return true;
+  }
+
+  function applyPlaceSuggestion(input, label, lat, lng) {
     input.value = label;
     state.locationAddress = label;
     hidePlaceSuggest(input);
     syncWelcomeIntoLaterSteps();
+    if (applyMilesFromCoords(parseFloat(lat), parseFloat(lng))) {
+      syncWelcomeArrow();
+      refreshEstimate();
+      return;
+    }
     scheduleGeocode();
     syncWelcomeArrow();
   }
@@ -2405,13 +2587,15 @@
     }
     state.locationStatus = 'calculating';
     refreshEstimate();
-    geocodeTimer = window.setTimeout(function () { geocodeAddress(address); }, 650);
+    geocodeTimer = window.setTimeout(function () { geocodeAddress(address); }, 450);
   }
 
   function geocodeAddress(address) {
     var seq = ++geocodeSeq;
-    var query = address + (/,?\s*(fl|florida)\b/i.test(address) ? '' : ', Florida');
-    var url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=' + encodeURIComponent(query);
+    var query = address + (/,?\s*(fl|florida)\b/i.test(address) ? '' : ', Florida, USA');
+    var url =
+      'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=3&countrycodes=us&q=' +
+      encodeURIComponent(query);
     fetch(url, { headers: { Accept: 'application/json' } })
       .then(function (res) {
         if (!res.ok) throw new Error('geocode ' + res.status);
@@ -2419,18 +2603,16 @@
       })
       .then(function (rows) {
         if (seq !== geocodeSeq) return;
-        if (!rows || !rows[0]) throw new Error('no result');
-        var miles = calc.haversineMiles(
-          calc.ORIGIN.lat,
-          calc.ORIGIN.lng,
-          parseFloat(rows[0].lat),
-          parseFloat(rows[0].lon)
-        );
-        state.locationMiles = miles;
-        state.locationStatus = 'ready';
-        var address = rows[0].address || {};
-        state.eventCity = address.city || address.town || address.village || address.hamlet || address.municipality || '';
-        if (address.postcode) state.eventZip = String(address.postcode).slice(0, 5);
+        if (!rows || !rows.length) throw new Error('no result');
+        var best = rows.slice().sort(function (a, b) {
+          return placeSuggestRank(b) - placeSuggestRank(a);
+        })[0];
+        var lat = parseFloat(best.lat);
+        var lng = parseFloat(best.lon);
+        if (!applyMilesFromCoords(lat, lng)) throw new Error('bad coords');
+        var parsed = best.address || {};
+        state.eventCity = parsed.city || parsed.town || parsed.village || parsed.hamlet || parsed.municipality || '';
+        if (parsed.postcode) state.eventZip = String(parsed.postcode).slice(0, 5);
         var welcomeNode = stage.querySelector('[data-step="welcome"]');
         if (welcomeNode) syncWelcomeArrow(welcomeNode);
         var echo = stage.querySelector('.booking-quote__echo');
@@ -2556,20 +2738,25 @@
       readFields();
       var questionEl = nextBtn.closest('[data-welcome-q]');
       if (questionEl && questionIsValid(questionEl.getAttribute('data-welcome-q'))) {
-        advanceWelcomeFrom(questionEl);
+        advanceWelcomeFrom(questionEl, nextBtn);
       }
       return;
     }
     var edit = event.target.closest('[data-welcome-edit]');
     if (edit) {
       event.preventDefault();
-      welcomeHold = edit.getAttribute('data-welcome-edit');
-      var welcomeNode = activeNode();
-      syncWelcomeReveal(welcomeNode);
-      syncWelcomeNextButtons(welcomeNode);
+      event.stopPropagation();
+      var editId = edit.getAttribute('data-welcome-edit');
+      welcomeHold = editId;
+      var welcomeNode = edit.closest('[data-step="welcome"]') || activeNode();
+      if (editId === 'date') calOpen = true;
+      syncWelcomeArrow(welcomeNode);
+      if (editId === 'date') paintCalendar();
       var question = edit.closest('[data-welcome-q]');
-      var focusEl = question && question.querySelector('input, .booking-welcome__date-btn, .booking-welcome__bar');
-      if (focusEl) focusEl.focus();
+      window.setTimeout(function () {
+        var focusEl = question && question.querySelector('input, .booking-welcome__date-btn, .booking-welcome__bar');
+        if (focusEl && typeof focusEl.focus === 'function') focusEl.focus();
+      }, 30);
       return;
     }
     var budgetBtn = event.target.closest('[data-budget]');
@@ -2585,6 +2772,26 @@
       if (sendBudget.disabled) return;
       applyBudgetChoice();
       goTo('followup');
+      return;
+    }
+    var followSend = event.target.closest('[data-follow-send]');
+    if (followSend) {
+      event.preventDefault();
+      if (followSend.disabled || followSend.getAttribute('aria-busy') === 'true') return;
+      readFields();
+      followSend.setAttribute('aria-busy', 'true');
+      followSend.disabled = true;
+      // Keep the same lead — do not force a second Cortado create.
+      submitLeadToCortado().then(function (result) {
+        followSend.removeAttribute('aria-busy');
+        followSend.disabled = false;
+        if (!result.ok) {
+          showError(result.message || 'Could not send your details.');
+          return;
+        }
+        clearError();
+        followSend.textContent = 'Details sent';
+      });
       return;
     }
     var jump = event.target.closest('[data-goto]');
@@ -2686,12 +2893,42 @@
     if (placeOpt) {
       event.preventDefault();
       var placeInput = stage.querySelector('#booking-welcome-place');
-      if (placeInput) applyPlaceSuggestion(placeInput, placeOpt.getAttribute('data-place'));
+      if (placeInput) {
+        applyPlaceSuggestion(
+          placeInput,
+          placeOpt.getAttribute('data-place'),
+          placeOpt.getAttribute('data-lat'),
+          placeOpt.getAttribute('data-lng')
+        );
+      }
       return;
     }
     var ok = event.target.closest('[data-ok]');
     if (ok) {
       event.preventDefault();
+      if (ok.disabled || ok.getAttribute('aria-busy') === 'true') return;
+      if (!state.tier) state.tier = 'standard';
+      if (currentStep() && currentStep().id === 'welcome') {
+        readFields();
+        scheduleGeocode();
+        if (!validate()) return;
+        ok.setAttribute('aria-busy', 'true');
+        ok.disabled = true;
+        ok.classList.add('is-celebrating');
+        playInquireCelebration(function () {
+          clearError();
+          go(1, true);
+          submitLeadToCortado().then(function (result) {
+            ok.removeAttribute('aria-busy');
+            ok.disabled = false;
+            ok.classList.remove('is-celebrating');
+            if (!result.ok && !result.skipped) {
+              showError(result.message || 'Could not send your inquiry.');
+            }
+          });
+        });
+        return;
+      }
       go(1);
       return;
     }
@@ -2703,10 +2940,9 @@
       var key = nudge.getAttribute('data-quote-step');
       var dir = Number(nudge.getAttribute('data-quote-dir')) || 0;
       if (key === 'hours') {
-        var hours = Math.round(parseFloat(state.durationHours) || 1) + dir;
-        hours = Math.max(1, Math.min(12, hours));
-        state.durationHours = String(hours);
-        state.hoursChoice = hours >= 4 ? '4-plus' : String(hours);
+        var hours = (Math.round((parseFloat(state.durationHours) || 1) * 2) / 2) + (dir * 0.5);
+        hours = Math.max(1, Math.min(4, hours));
+        setHoursExact(hours);
       } else {
         stepGuestRange(dir);
       }
@@ -2766,7 +3002,11 @@
     if (event.target && event.target.id === 'booking-welcome-place') {
       var placeInput = event.target;
       window.setTimeout(function () {
-        if (document.activeElement !== placeInput) hidePlaceSuggest(placeInput);
+        if (document.activeElement !== placeInput) {
+          hidePlaceSuggest(placeInput);
+          readFields();
+          scheduleGeocode();
+        }
       }, 160);
     }
     if (!event.target || !event.target.classList.contains('booking-input')) return;
@@ -2803,11 +3043,18 @@
         if (picked) {
           event.preventDefault();
           event.stopPropagation();
-          applyPlaceSuggestion(placeInput, picked.getAttribute('data-place'));
+          applyPlaceSuggestion(
+            placeInput,
+            picked.getAttribute('data-place'),
+            picked.getAttribute('data-lat'),
+            picked.getAttribute('data-lng')
+          );
           return;
         }
       }
       event.preventDefault();
+      if (!state.tier) state.tier = 'standard';
+      if (currentStep() && currentStep().id === 'welcome') scheduleGeocode();
       go(1);
     }
   }
@@ -2840,7 +3087,7 @@
 
   prevBtn.addEventListener('click', function () {
     var step = currentStep();
-    if (step && (step.id === 'budget' || step.id === 'followup' || step.id === 'done')) {
+    if (teamQuote && step && (step.id === 'budget' || step.id === 'done')) {
       goTo('path');
       return;
     }
@@ -2859,10 +3106,27 @@
   stage.addEventListener('pointercancel', onQuotePointerUp);
   stage.addEventListener('pointerdown', function (event) {
     var placeOpt = event.target.closest('[data-place]');
-    if (!placeOpt) return;
-    event.preventDefault();
-    var placeInput = stage.querySelector('#booking-welcome-place');
-    if (placeInput) applyPlaceSuggestion(placeInput, placeOpt.getAttribute('data-place'));
+    if (placeOpt) {
+      event.preventDefault();
+      var placeInput = stage.querySelector('#booking-welcome-place');
+      if (placeInput) {
+        applyPlaceSuggestion(
+          placeInput,
+          placeOpt.getAttribute('data-place'),
+          placeOpt.getAttribute('data-lat'),
+          placeOpt.getAttribute('data-lng')
+        );
+      }
+      return;
+    }
+    var editBtn = event.target.closest('[data-welcome-edit]');
+    if (!editBtn) return;
+    var editId = editBtn.getAttribute('data-welcome-edit');
+    welcomeHold = editId;
+    if (editId === 'date') calOpen = true;
+    var welcomeNode = editBtn.closest('[data-step="welcome"]') || activeNode();
+    syncWelcomeArrow(welcomeNode);
+    if (editId === 'date') paintCalendar();
   });
   stage.addEventListener('click', onStageClick);
   stage.addEventListener('input', onStageInput);
@@ -2881,9 +3145,17 @@
     var id = question.getAttribute('data-welcome-q');
     if (welcomeHold !== id) return;
     if (event.relatedTarget && question.contains(event.relatedTarget)) return;
+    if (event.relatedTarget && event.relatedTarget.closest && event.relatedTarget.closest('[data-welcome-edit]')) return;
+    if (event.relatedTarget && event.relatedTarget.closest && event.relatedTarget.closest('[data-welcome-next]')) return;
     if (id === 'date' && calOpen) return;
-    welcomeHold = '';
-    syncWelcomeArrow(question.closest('[data-step]'));
+    window.setTimeout(function () {
+      if (welcomeHold !== id) return;
+      var active = document.activeElement;
+      if (active && active.closest && active.closest('[data-welcome-q="' + id + '"]')) return;
+      if (active && active.closest && active.closest('[data-welcome-edit]')) return;
+      welcomeHold = '';
+      syncWelcomeArrow(question.closest('[data-step]'));
+    }, 0);
   });
   stage.addEventListener('focusout', onStageBlur);
   stage.addEventListener('keydown', onStageKey);

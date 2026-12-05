@@ -1655,8 +1655,9 @@
     }
   };
 
-  /* Formspree — send in the background, then show the branded thank-you page */
-  var contactForms = document.querySelectorAll('form.contact-form[action*="formspree.io"]');
+  /* Contact / reach-out → Cortado via /api/leads only.
+     info@judecoffee.com is a dry-run test address: thank-you UX only, no lead. */
+  var contactForms = document.querySelectorAll('form.contact-form');
   Array.prototype.forEach.call(contactForms, function (form) {
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -1671,32 +1672,60 @@
       }
       statusEl.textContent = '';
 
+      var formData = new FormData(form);
+      var email = String(formData.get('email') || formData.get('customer_email') || '')
+        .trim()
+        .toLowerCase();
+      var isTestEmail = email === 'info@judecoffee.com';
+
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.setAttribute('aria-busy', 'true');
       }
 
-      fetch(form.getAttribute('action'), {
+      if (isTestEmail) {
+        window.location.assign('/thank-you');
+        return;
+      }
+
+      var payload = {
+        customer_name: String(formData.get('name') || formData.get('customer_name') || '').trim(),
+        customer_email: email,
+        event_type: String(formData.get('event_type') || '').trim() || undefined,
+        event_date: String(formData.get('event_date') || formData.get('date') || '').trim() || undefined,
+        guest_count: String(formData.get('guest_count') || formData.get('guests') || '').trim() || undefined,
+        message: String(formData.get('message') || '').trim() || undefined,
+        _gotcha: String(formData.get('_gotcha') || '').trim() || undefined,
+        timezone: 'America/New_York',
+        attribution: {
+          landing_page_url: window.location.href,
+          referrer_url: document.referrer || undefined
+        }
+      };
+
+      fetch('/api/leads', {
         method: 'POST',
-        body: new FormData(form),
-        headers: { Accept: 'application/json' }
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify(payload)
       })
         .then(function (response) {
-          if (response.ok) {
+          return response.json().then(function (data) {
+            return { ok: response.ok || response.status === 202, status: response.status, data: data || {} };
+          }).catch(function () {
+            return { ok: false, status: response.status, data: {} };
+          });
+        })
+        .then(function (result) {
+          if (result.ok && result.data && result.data.ok) {
             window.location.assign('/thank-you');
             return;
           }
-          return response.json().then(function (payload) {
-            var message = "Couldn't send right now. Please try again or email info@judecoffee.com.";
-            if (payload && payload.errors && payload.errors.length) {
-              message = payload.errors.map(function (err) { return err.message; }).join(' ');
-            } else if (payload && payload.error) {
-              message = payload.error;
-            }
-            throw new Error(message);
-          }, function () {
-            throw new Error("Couldn't send right now. Please try again or email info@judecoffee.com.");
-          });
+          var message = "Couldn't send right now. Please try again or email info@judecoffee.com.";
+          if (result.data && result.data.message) message = result.data.message;
+          throw new Error(message);
         })
         .catch(function (err) {
           statusEl.textContent = (err && err.message)
