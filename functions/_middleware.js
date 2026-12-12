@@ -2,12 +2,9 @@
  * 301 judeforall.com → judecoffee.com when this Pages project
  * receives traffic for the old host (after DNS is pointed here).
  *
- * Client decks expire after ~7 days — update DECKS when shipping a new one.
+ * Client decks can expire by path. Leave a deck out of DECKS to keep it live.
  */
-const DECKS = {
-  "/lrh-deck": { expires: "2026-12-07T23:59:59-05:00" },
-  "/lrh-deck.html": { expires: "2026-12-07T23:59:59-05:00" },
-};
+const DECKS = {};
 
 function expiredDeckResponse() {
   const html = `<!DOCTYPE html>
