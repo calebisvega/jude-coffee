@@ -1834,6 +1834,63 @@
   display: none;
 }
 
+.booking-welcome__q[data-welcome-q="email"][data-state="active"] .booking-welcome__q-clip,
+.booking-welcome__q[data-welcome-q="email"][data-state="active"] .booking-welcome__q-ask {
+  overflow: visible;
+}
+
+.booking-welcome__contact-row {
+  --contact-gap: 0.5rem;
+  --contact-phone-share: 0.41;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: var(--contact-gap);
+  width: 100%;
+}
+
+.booking-welcome__contact-box {
+  display: block;
+  min-width: 0;
+  grid-row: 1;
+}
+
+.booking-welcome__contact-box--email {
+  grid-column: 1;
+}
+
+.booking-welcome__contact-box--phone {
+  grid-column: 2;
+}
+
+.booking-welcome__contact-box--email .booking-welcome__field-input {
+  padding-right: 2.35rem;
+}
+
+.booking-welcome__contact-box--phone .booking-welcome__field-input {
+  padding-right: 0.7rem;
+}
+
+.booking-welcome__contact-row.is-phone-entered .booking-welcome__contact-box--email .booking-welcome__field-input {
+  padding-right: 0.7rem;
+}
+
+.booking-welcome__contact-row.is-phone-entered .booking-welcome__contact-box--phone .booking-welcome__field-input {
+  padding-right: 2.35rem;
+}
+
+.booking-welcome__contact-row > .booking-welcome__next {
+  position: absolute;
+  top: 50%;
+  /* Sit at the end of the email box: phone column + gap + inset */
+  right: calc((100% - var(--contact-gap)) * var(--contact-phone-share) + var(--contact-gap) + 0.4rem);
+  left: auto;
+}
+
+.booking-welcome__contact-row.is-phone-entered > .booking-welcome__next {
+  right: 0.4rem;
+}
+
 .booking-welcome__next svg {
   width: 1.05rem;
   height: 1.05rem;
@@ -3507,6 +3564,62 @@ body.is-inquire-celebrating .booking-step.is-active {
   .booking-welcome__card {
     margin-top: var(--booking-welcome-block-gap);
     margin-inline: auto;
+  }
+
+  .booking-welcome__contact-row {
+    --contact-gap: 0.4rem;
+    --contact-phone-share: 0.44;
+    grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
+    width: calc(90vw - 4px);
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .booking-welcome__contact-box .booking-welcome__field-input {
+    padding-left: 0.5rem;
+    font-size: 16px;
+    letter-spacing: -0.03em;
+  }
+
+  .booking-welcome__contact-box--email .booking-welcome__field-input {
+    padding-right: 1.65rem;
+  }
+
+  .booking-welcome__contact-box--phone .booking-welcome__field-input {
+    padding-right: 0.45rem;
+  }
+
+  .booking-welcome__contact-row.is-phone-entered .booking-welcome__contact-box--email .booking-welcome__field-input {
+    padding-right: 0.45rem;
+  }
+
+  .booking-welcome__contact-row.is-phone-entered .booking-welcome__contact-box--phone .booking-welcome__field-input {
+    padding-right: 1.65rem;
+  }
+
+  .booking-welcome__contact-box--phone .booking-welcome__field-input {
+    letter-spacing: -0.06em;
+  }
+
+  .booking-welcome__contact-row > .booking-welcome__next {
+    width: 1.5rem;
+    height: 1.5rem;
+    right: calc((100% - var(--contact-gap)) * var(--contact-phone-share) + var(--contact-gap) + 0.15rem);
+  }
+
+  .booking-welcome__contact-row.is-phone-entered > .booking-welcome__next {
+    right: 0.15rem;
+  }
+
+  .booking-welcome__contact-box .booking-welcome__field-input::placeholder {
+    font-size: 16px;
+  }
+
+  @media (max-width: 360px) {
+    .booking-welcome__contact-box .booking-welcome__field-input::placeholder {
+      font-size: 13px;
+      letter-spacing: -0.04em;
+    }
   }
 
   .booking-status,

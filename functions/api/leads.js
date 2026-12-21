@@ -112,8 +112,9 @@ function buildAdditionalInfo(body) {
 
 function buildPayload(body) {
   const email = trim(body.customer_email || body.email, 320);
-  if (!email) {
-    return { error: 'customer_email is required' };
+  const phone = trim(body.customer_phone || body.phone, 50);
+  if (!email && !phone) {
+    return { error: 'customer_email or customer_phone is required' };
   }
 
   // Reach-out / message forms may omit a date; Cortado still requires one.
@@ -125,15 +126,14 @@ function buildPayload(body) {
   }
 
   const payload = {
-    customer_email: email,
     event_date: eventDate,
     timezone: trim(body.timezone, 64) || 'America/New_York'
   };
+  if (email) payload.customer_email = email;
 
   const name = trim(body.customer_name || body.name, 200);
   if (name) payload.customer_name = name;
 
-  const phone = trim(body.customer_phone || body.phone, 50);
   if (phone) payload.customer_phone = phone;
 
   const company = trim(body.company_name || body.company, 200);

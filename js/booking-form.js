@@ -475,7 +475,7 @@
                 '<img class="booking-welcome__photo" src="/images/IMG_2992.jpg" alt="" width="1037" height="684">' +
                 '<span class="booking-welcome__shade"></span>' +
               '</span>' +
-              '<div class="booking-welcome__progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="Booking progress">' +
+              '<div class="booking-welcome__progress" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-label="Booking progress">' +
                 '<span class="booking-welcome__progress-fill"></span>' +
               '</div>' +
               '<a class="booking-welcome__logo" href="/" aria-label="Jude \u2014 Home">' +
@@ -483,17 +483,30 @@
               '</a>' +
               '<div class="booking-step__inner booking-step__inner--welcome">' +
                 '<div class="booking-welcome__lockup">' +
-                '<h1 class="booking-question">Tell us about <br>your event.</h1>' +
+                '<h1 class="booking-question" data-welcome-heading>' + welcomeHeadingMarkup() + '</h1>' +
                 '<div class="booking-welcome__card">' +
-                  welcomeQuestion('email', 'Where should we contact you?', welcomeField({
-                    id: 'booking-welcome-email',
-                    label: 'Where should we contact you?',
-                    type: 'email',
-                    inputmode: 'email',
-                    autocomplete: 'off',
-                    placeholder: 'you@email.com',
-                    value: state.contactEmail
+                  welcomeQuestion('name', 'What\u2019s your name?', welcomeField({
+                    id: 'booking-welcome-name',
+                    label: 'What\u2019s your name?',
+                    type: 'text',
+                    autocomplete: 'name',
+                    placeholder: 'John Smith',
+                    value: state.contactName
                   })) +
+                  welcomeQuestion('email', 'Where should we contact you?',
+                    '<div class="booking-welcome__field">' +
+                      '<span class="booking-welcome__field-label" id="booking-welcome-contact-label">Where should we contact you?</span>' +
+                      '<span class="booking-welcome__contact-row' + (String(state.contactPhone || '').trim() ? ' is-phone-entered' : '') + '">' +
+                        '<span class="booking-welcome__contact-box booking-welcome__contact-box--email">' +
+                          '<input class="booking-welcome__field-input" id="booking-welcome-email" name="booking-welcome-email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-label="Email" value="' + escapeHtml(state.contactEmail) + '">' +
+                        '</span>' +
+                        '<span class="booking-welcome__contact-box booking-welcome__contact-box--phone">' +
+                          '<input class="booking-welcome__field-input" id="booking-welcome-phone" name="booking-welcome-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(863) 555-0100" aria-label="Phone number" value="' + escapeHtml(state.contactPhone) + '">' +
+                        '</span>' +
+                        welcomeNextButton() +
+                      '</span>' +
+                    '</div>'
+                  ) +
                   welcomeQuestion('date', 'When\u2019s the event?',
                     '<div class="booking-welcome__field">' +
                       '<span class="booking-welcome__field-label">When\u2019s the event?</span>' +
@@ -1384,7 +1397,9 @@
     if (!node) return;
     var id = node.getAttribute('data-step');
     if (id === 'welcome') {
+      state.contactName = fieldValue(node, 'booking-welcome-name');
       state.contactEmail = fieldValue(node, 'booking-welcome-email');
+      state.contactPhone = fieldValue(node, 'booking-welcome-phone');
       state.eventDate = fieldValue(node, 'booking-welcome-date');
       var nextPlace = fieldValue(node, 'booking-welcome-place');
       if (nextPlace !== state.locationAddress) {
@@ -1445,9 +1460,43 @@
     return parseFloat(state.durationHours) > 0 || Boolean(state.hoursChoice);
   }
 
+  function nameLooksValid(value) {
+    return String(value || '').trim().length >= 2;
+  }
+
+  function phoneDigits(value) {
+    return String(value || '').replace(/\D/g, '');
+  }
+
+  function phoneLooksValid(value) {
+    var digits = phoneDigits(value);
+    if (digits.length === 11 && digits.charAt(0) === '1') digits = digits.slice(1);
+    return digits.length === 10;
+  }
+
+  function contactLooksValid() {
+    var email = String(state.contactEmail || '').trim();
+    var phone = String(state.contactPhone || '').trim();
+    if (email && !emailLooksValid(email)) return false;
+    if (phone && !phoneLooksValid(phone)) return false;
+    return emailLooksValid(email) || phoneLooksValid(phone);
+  }
+
+  function welcomeHeadingMarkup() {
+    if (welcomeAboutEvent()) return 'Tell us about <br>your event.';
+    return 'Tell us about <br>you.';
+  }
+
+  function welcomeAboutEvent() {
+    if (!nameLooksValid(state.contactName) || !contactLooksValid()) return false;
+    if (welcomeHold === 'name' || welcomeHold === 'email') return false;
+    return true;
+  }
+
   function welcomeSteps() {
     return [
-      { id: 'email', ok: emailLooksValid(state.contactEmail) },
+      { id: 'name', ok: nameLooksValid(state.contactName) },
+      { id: 'email', ok: contactLooksValid() },
       { id: 'date', ok: /^\d{4}-\d{2}-\d{2}$/.test(state.eventDate) },
       { id: 'location', ok: locationLooksValid() },
       { id: 'guests', ok: guestsLookValid() },
@@ -1487,7 +1536,12 @@
   }
 
   function welcomeAnswer(id) {
-    if (id === 'email') return state.contactEmail || 'Where should we contact you?';
+    if (id === 'name') return state.contactName || 'What\u2019s your name?';
+    if (id === 'email') {
+      var phoneAnswer = String(state.contactPhone || '').trim().replace(/ /g, '\u00a0').replace(/-/g, '\u2011');
+      var contactBits = [String(state.contactEmail || '').trim(), phoneAnswer].filter(Boolean);
+      return contactBits.length ? contactBits.join('  \u00b7  ') : 'Where should we contact you?';
+    }
     if (id === 'date') return shortEventDate(state.eventDate) || 'When\u2019s the event?';
     if (id === 'location') {
       return state.locationAddress || state.eventCity || state.eventZip || 'Where\u2019s your event?';
@@ -1540,7 +1594,8 @@
   }
 
   function welcomeReady() {
-    return emailLooksValid(state.contactEmail) &&
+    return nameLooksValid(state.contactName) &&
+      contactLooksValid() &&
       /^\d{4}-\d{2}-\d{2}$/.test(state.eventDate) &&
       guestsLookValid() &&
       hoursLookValid() &&
@@ -1802,10 +1857,16 @@
     });
     var card = node.querySelector('.booking-welcome__card');
     if (card) card.setAttribute('data-reveal', String(active < 0 ? steps.length : active + 1));
+    var heading = node.querySelector('[data-welcome-heading]');
+    var headingMarkup = welcomeHeadingMarkup();
+    if (heading && heading.innerHTML !== headingMarkup) heading.innerHTML = headingMarkup;
+    var contactRow = node.querySelector('.booking-welcome__contact-row');
+    if (contactRow) contactRow.classList.toggle('is-phone-entered', Boolean(String(state.contactPhone || '').trim()));
   }
 
   function questionIsValid(id) {
-    if (id === 'email') return emailLooksValid(state.contactEmail);
+    if (id === 'name') return nameLooksValid(state.contactName);
+    if (id === 'email') return contactLooksValid();
     if (id === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(state.eventDate);
     if (id === 'location') return locationLooksValid();
     if (id === 'guests') return guestsLookValid();
@@ -1948,6 +2009,8 @@
     // Stable across welcome + follow-up so Cortado keeps one lead.
     var stamp = [
       state.contactEmail || '',
+      state.contactPhone || '',
+      state.contactName || '',
       state.eventDate || '',
       state.tier || '',
       state.guestCount || '',
@@ -2038,11 +2101,11 @@
     if (state.submitted && state.submitStatus === 'accepted') {
       return Promise.resolve({ ok: true, submission_id: state.submissionId });
     }
-    if (!emailLooksValid(state.contactEmail) || !/^\d{4}-\d{2}-\d{2}$/.test(state.eventDate)) {
+    if (!contactLooksValid() || !/^\d{4}-\d{2}-\d{2}$/.test(state.eventDate)) {
       return Promise.resolve({
         ok: false,
         error: 'invalid_field',
-        message: 'Email and event date are required.'
+        message: 'An email or phone number and an event date are required.'
       });
     }
     // Dry-run: info@judecoffee.com never hits Cortado / never emails.
@@ -2222,6 +2285,12 @@
       if (steps[to] && steps[to].id === 'path') paintQuote(next, false);
       if (steps[to] && steps[to].id === 'budget') paintBudget(next);
       if (steps[to] && steps[to].id === 'done') paintDone(next);
+      if (steps[to] && steps[to].id === 'followup') {
+        var followName = next.querySelector('#booking-follow-name');
+        var followPhone = next.querySelector('#booking-follow-phone');
+        if (followName && !followName.value && state.contactName) followName.value = state.contactName;
+        if (followPhone && !followPhone.value && state.contactPhone) followPhone.value = state.contactPhone;
+      }
       syncChrome();
       window.setTimeout(function () {
         current.classList.remove('is-exit-back');
