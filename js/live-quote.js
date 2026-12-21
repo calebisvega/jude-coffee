@@ -29,7 +29,7 @@
   ];
 
   var state = {
-    tier: 'standard',
+    tier: 'duo',
     guests: 0,
     hours: 0,
     location: '',
@@ -97,12 +97,9 @@
   function readInputs() {
     var guests = parseInt(els.guests.value, 10);
     var hours = parseFloat(els.hours.value);
-    var addOns = parseInt(els.addons.value, 10);
-
     state.guests = Number.isFinite(guests) && guests > 0 ? guests : 0;
     state.hours = Number.isFinite(hours) && hours > 0 ? hours : 0;
     state.location = (els.location.value || '').trim();
-    state.addOns = Number.isFinite(addOns) && addOns > 0 ? addOns : 0;
   }
 
   function setTier(tier) {
@@ -112,7 +109,7 @@
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
-    els.addonsWrap.hidden = tier !== 'premium';
+    if (els.addonsWrap) els.addonsWrap.hidden = true;
     render();
   }
 
@@ -156,8 +153,14 @@
   function render() {
     readInputs();
     updateDistanceStatus();
-    var label = calc.TIER_LABELS[state.tier] || state.tier;
+    var shownTier = calc.effectiveTier(state.tier, state.guests) || state.tier;
+    var label = calc.TIER_LABELS[shownTier] || shownTier;
     els.tierBadge.textContent = label;
+    els.tierButtons.forEach(function (btn) {
+      var active = btn.getAttribute('data-tier') === shownTier;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
 
     var result = calc.calculate({
       tier: state.tier,
@@ -177,8 +180,7 @@
       els.resources.textContent = dash();
       els.guestsLine.textContent = dash();
       els.travel.textContent = state.miles == null ? 'TBD' : calc.formatMoney(calc.travelFeeFromRoundTrip(state.miles || 0));
-      els.addonsRow.hidden = state.tier !== 'premium';
-      els.addonsLine.textContent = dash();
+      if (els.addonsRow) els.addonsRow.hidden = true;
       els.subtotal.textContent = dash();
       els.tax.textContent = dash();
       els.totalLine.textContent = dash();
@@ -201,7 +203,7 @@
     els.guestsLine.textContent =
       calc.formatMoney(b.perGuest) +
       ' (' + state.guests + ' × ' +
-      calc.formatMoney(calc.RATES[state.tier].perGuest) + ')';
+      calc.formatMoney(calc.RATES.standard.perGuest) + ')';
 
     if (b.travelPending) {
       els.travel.textContent = 'TBD — pick a location';
@@ -211,14 +213,7 @@
         ' (' + state.miles + ' mi RT × $' + calc.RATES.travelRatePerMile.toFixed(2) + ')';
     }
 
-    if (state.tier === 'premium') {
-      els.addonsRow.hidden = false;
-      els.addonsLine.textContent = b.addOnCount
-        ? (calc.formatMoney(b.addOns) + ' (' + b.addOnCount + ' × $250)')
-        : calc.formatMoney(0);
-    } else {
-      els.addonsRow.hidden = true;
-    }
+    if (els.addonsRow) els.addonsRow.hidden = true;
 
     els.subtotal.textContent = calc.formatMoney(result.quotedSubtotal);
     els.tax.textContent = calc.formatMoney(result.tax);
@@ -516,9 +511,9 @@
       event_guest_count: state.guests || undefined,
       event_duration_hours: state.hours || undefined,
       event_location: state.location || undefined,
-      event_type: calc.TIER_LABELS[state.tier] || state.tier,
-      tier: state.tier,
-      tier_label: calc.TIER_LABELS[state.tier] || state.tier,
+      event_type: calc.TIER_LABELS[calc.effectiveTier(state.tier, state.guests)] || state.tier,
+      tier: calc.effectiveTier(state.tier, state.guests) || state.tier,
+      tier_label: calc.TIER_LABELS[calc.effectiveTier(state.tier, state.guests)] || state.tier,
       duration_hours: state.hours || undefined,
       guest_count: state.guests || undefined,
       additional_info: String(els.notes.value || '').trim() || undefined,
@@ -526,7 +521,6 @@
       quoted_subtotal: quote && quote.ready ? quote.quotedSubtotal : undefined,
       quoted_tax: quote && quote.ready ? quote.tax : undefined,
       quoted_total: quote && quote.ready ? quote.total : undefined,
-      add_on_count: state.tier === 'premium' ? state.addOns : undefined,
       quote_source: 'live-quote',
       timezone: 'America/New_York',
       attribution: attribution
@@ -616,5 +610,5 @@
     els.cortadoForm.addEventListener('submit', submitLead);
   }
 
-  setTier('standard');
+  setTier('duo');
 })();

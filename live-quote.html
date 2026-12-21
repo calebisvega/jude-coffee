@@ -12,10 +12,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=20261203cortado1">
-  <link rel="stylesheet" href="/css/live-quote.css?v=20261203cortado1">
+  <link rel="stylesheet" href="/css/live-quote.css?v=20261221doublestaff1">
 </head>
 <body class="page-live-quote">
-  <p class="live-quote-banner">Private staff link — not in site nav. Optional Cortado lead create. Nov 17 pricing.</p>
+  <p class="live-quote-banner">Private staff link — not in site nav. Optional Cortado lead create.</p>
 
   <main class="live-quote">
     <header class="live-quote__header">
@@ -28,12 +28,11 @@
     <div class="live-quote__layout">
       <section class="live-quote__inputs" aria-labelledby="live-quote-inputs-title">
         <h1 id="live-quote-inputs-title" class="live-quote__title">Build a quote</h1>
-        <p class="live-quote__lead">Enter guests, service time, and location. The Standard breakdown updates live — switch tiers anytime.</p>
+        <p class="live-quote__lead">Enter guests, service time, and location. The quote uses Standard rates and starts on Duo staffing.</p>
 
-        <div class="live-quote__tiers" role="tablist" aria-label="Package tier">
-          <button type="button" class="live-quote__tier" data-tier="lean" aria-pressed="false">Lean</button>
-          <button type="button" class="live-quote__tier is-active" data-tier="standard" aria-pressed="true">Standard</button>
-          <button type="button" class="live-quote__tier" data-tier="premium" aria-pressed="false">Premium</button>
+        <div class="live-quote__tiers" role="tablist" aria-label="Staffing">
+          <button type="button" class="live-quote__tier" data-tier="solo" aria-pressed="false">Solo</button>
+          <button type="button" class="live-quote__tier is-active" data-tier="duo" aria-pressed="true">Duo</button>
         </div>
 
         <form class="live-quote__form" id="live-quote-form" autocomplete="off">
@@ -68,15 +67,11 @@
             <p class="live-quote__distance" id="lq-distance" aria-live="polite"></p>
           </div>
 
-          <label class="live-quote__field live-quote__field--addons" id="lq-addons-wrap" hidden>
-            <span class="live-quote__label">Premium add-ons <span class="live-quote__hint">($250 each)</span></span>
-            <input type="number" id="lq-addons" name="addons" min="0" max="20" step="1" value="0" inputmode="numeric">
-          </label>
         </form>
       </section>
 
       <section class="live-quote__result" aria-live="polite" aria-labelledby="live-quote-total-label">
-        <p class="live-quote__tier-badge" id="lq-tier-badge">Standard</p>
+        <p class="live-quote__tier-badge" id="lq-tier-badge">Duo</p>
         <p class="live-quote__total-label" id="live-quote-total-label">Live quote</p>
         <p class="live-quote__total" id="lq-total">—</p>
         <p class="live-quote__subtotal" id="lq-subtotal-note"></p>
@@ -91,7 +86,6 @@
           <div><dt>Resources</dt><dd id="lq-line-resources">—</dd></div>
           <div><dt>Guests</dt><dd id="lq-line-guests">—</dd></div>
           <div><dt>Travel</dt><dd id="lq-line-travel">—</dd></div>
-          <div id="lq-line-addons-row" hidden><dt>Add-ons</dt><dd id="lq-line-addons">—</dd></div>
           <div class="live-quote__breakdown-sub"><dt>Subtotal</dt><dd id="lq-line-subtotal">—</dd></div>
           <div><dt>Tax (7%)</dt><dd id="lq-line-tax">—</dd></div>
           <div class="live-quote__breakdown-total"><dt>Total</dt><dd id="lq-line-total">—</dd></div>
@@ -135,7 +129,7 @@
     </section>
   </main>
 
-  <script src="/js/booking-calculator.js?v=20261221pricingv3"></script>
-  <script src="/js/live-quote.js?v=20261203cortado1"></script>
+  <script src="/js/booking-calculator.js?v=20261221doublestaff1"></script>
+  <script src="/js/live-quote.js?v=20261221doublestaff1"></script>
 </body>
 </html>

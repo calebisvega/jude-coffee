@@ -3744,7 +3744,7 @@ body.is-inquire-celebrating .booking-step.is-active {
   --quote-i: 0;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 1.35rem 0 0;
   padding: 0.28rem;
   border: 1px solid rgba(255, 255, 255, 0.46);
@@ -3770,7 +3770,7 @@ body.is-inquire-celebrating .booking-step.is-active {
   top: 0.28rem;
   bottom: 0.28rem;
   left: 0.28rem;
-  width: calc((100% - 0.56rem) / 3);
+  width: calc((100% - 0.56rem) / 2);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.28);
   transform: translateX(calc(var(--quote-i) * 100%));

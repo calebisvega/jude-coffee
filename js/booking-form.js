@@ -124,31 +124,24 @@
     '&body=' +
     encodeURIComponent('Hi Jude team,\n\nBudget doesn\'t quite line up with the packages — I\'d still love to tell you about the event.\n\n');
 
+  var STANDARD_INCLUDES = ['full espresso bar', 'house-made syrups', 'cold brew', 'drip coffee', 'a friendly jude barista'];
+
   var TIER_CARDS = [
     {
-      id: 'lean',
-      title: 'Essentials',
-      image: '/images/book-base.jpg',
-      extraClass: 'booking-tier-row--base',
-      blurb: 'A simplified offering, serving our take on the basics',
-      includes: ['cold brew', 'drip coffee', 'a friendly jude barista']
-    },
-    {
-      id: 'standard',
-      title: 'Signature',
+      id: 'solo',
+      title: 'Solo',
       image: '/images/book-signature.jpg',
       extraClass: 'booking-tier-row--signature',
-      blurb: 'our classic offering',
-      includes: ['full espresso bar', 'house-made syrups', 'cold brew', 'drip coffee', 'a friendly jude barista']
+      blurb: 'our classic offering with one staff member',
+      includes: STANDARD_INCLUDES
     },
     {
-      id: 'premium',
-      title: 'Curated',
-      image: '/images/book-curated.jpg',
-      extraClass: 'booking-tier-row--curated',
-      blurb: 'our classic offering, elevated',
-      includesLead: 'Everything in Signature, plus:',
-      includes: ['custom stamp designed for you', 'specialty drink for your event']
+      id: 'duo',
+      title: 'Duo',
+      image: '/images/book-signature.jpg',
+      extraClass: 'booking-tier-row--signature',
+      blurb: 'our classic offering with two staff members',
+      includes: STANDARD_INCLUDES
     }
   ];
 
@@ -204,9 +197,9 @@
     submitRevision: 0
   };
 
-  if (!state.tier) state.tier = 'standard';
+  if (!state.tier) state.tier = 'duo';
   if (teamQuote) {
-    state.tier = 'standard';
+    state.tier = 'duo';
     state.guestCount = '50';
     state.guestRange = '26-50';
     state.durationHours = '2';
@@ -550,7 +543,7 @@
         );
         break;
       case 'path':
-        if (!state.tier || !tierById(state.tier)) state.tier = 'standard';
+        if (!state.tier || !tierById(state.tier)) state.tier = 'duo';
         node = el(
           '<section class="booking-step booking-quote" data-step="path">' +
             '<span class="booking-quote__media" aria-hidden="true">' +
@@ -751,11 +744,16 @@
   }
 
   function quoteTiers() {
-    return ['standard', 'premium', 'lean'].map(function (id) { return tierById(id); });
+    return ['solo', 'duo'].map(function (id) { return tierById(id); });
+  }
+
+  function displayedTier() {
+    if (state.tier === 'custom') return state.tier;
+    return calc.effectiveTier(state.tier || 'duo', state.guestCount) || 'duo';
   }
 
   function quoteSwitch() {
-    var active = state.tier;
+    var active = displayedTier();
     var tiers = quoteTiers();
     var index = 0;
     tiers.forEach(function (item, i) {
@@ -820,7 +818,6 @@
       tier: tier,
       guestCount: state.guestCount,
       durationHours: state.durationHours,
-      addOns: tier === 'premium' ? state.addOns : [],
       locationMiles: state.locationMiles,
       budget: state.budget
     });
@@ -831,11 +828,6 @@
   function formatEstimate(amount) {
     var n = Math.max(0, Math.round(Number(amount) || 0));
     return 'Est. $' + n.toLocaleString('en-US');
-  }
-
-  function curatedIsValue() {
-    var gap = tierAmount('premium') - tierAmount('standard');
-    return gap > 0 && gap <= 100;
   }
 
   function quoteListHtml(item) {
@@ -873,7 +865,6 @@
       tier: tier,
       guestCount: state.guestCount,
       durationHours: state.durationHours,
-      addOns: tier === 'premium' ? state.addOns : [],
       locationMiles: state.locationMiles,
       budget: state.budget
     });
@@ -882,15 +873,14 @@
   }
 
   function quoteAmountText() {
-    return formatEstimate(tierAmount(state.tier || 'standard'));
+    return formatEstimate(tierAmount(state.tier || 'duo'));
   }
 
   function quoteCard(item) {
-    var value = teamQuote && item.id === 'premium' && curatedIsValue();
     return (
       '<article class="booking-quote__card">' +
         '<div class="booking-quote__body">' +
-          '<h2 class="booking-quote__name">' + escapeHtml(item.title) + (value ? '<span class="booking-quote__tag">Best value</span>' : '') + '</h2>' +
+          '<h2 class="booking-quote__name">' + escapeHtml(item.title) + '</h2>' +
           '<p class="booking-quote__blurb">' + escapeHtml(item.blurb) + '</p>' +
           '<ul class="booking-quote__list">' + quoteListHtml(item) + '</ul>' +
         '</div>' +
@@ -934,7 +924,7 @@
 
   function paintQuote(root, animate) {
     if (!root) return;
-    var item = tierById(state.tier) || quoteTiers()[0];
+    var item = tierById(displayedTier()) || quoteTiers()[0];
     var tiers = quoteTiers();
     var index = 0;
     tiers.forEach(function (card, i) {
@@ -958,7 +948,7 @@
       var hours = root.querySelector('.booking-quote__hours');
       var guests = root.querySelector('.booking-quote__guests');
       var list = root.querySelector('.booking-quote__list');
-      if (name) name.innerHTML = escapeHtml(item.title) + (teamQuote && item.id === 'premium' && curatedIsValue() ? '<span class="booking-quote__tag">Best value</span>' : '');
+      if (name) name.textContent = item.title;
       var breakdown = root.querySelector('.booking-quote__breakdown');
       if (breakdown) breakdown.innerHTML = quoteBreakdownHtml();
       if (blurb) blurb.textContent = item.blurb;
@@ -1008,7 +998,7 @@
   }
 
   function tierRow(item) {
-    var open = item.id === 'lean' ? ' is-expanded' : '';
+    var open = item.id === 'duo' ? ' is-expanded' : '';
     return (
       '<button type="button" class="booking-tier-row ' + (item.extraClass || '') + open + '" data-tier="' + item.id + '" role="option" aria-selected="' + (state.tier === item.id ? 'true' : 'false') + '">' +
         '<span class="booking-tier-row__media" aria-hidden="true">' +
@@ -1229,7 +1219,6 @@
       tier: state.tier,
       guestCount: state.guestCount,
       durationHours: state.durationHours,
-      addOns: state.addOns,
       locationMiles: state.locationMiles,
       budget: state.budget
     });
@@ -1260,7 +1249,7 @@
     }
     if (q.breakdown.resourceFee) rows.push(['Resource', calc.formatMoney(q.breakdown.resourceFee)]);
     if (q.breakdown.perGuest) {
-      var guestRate = calc.RATES[state.tier] ? calc.RATES[state.tier].perGuest : 0;
+      var guestRate = calc.RATES.standard.perGuest;
       rows.push(['Guests (' + state.guestCount + ' × $' + Number(guestRate).toFixed(2) + ')', calc.formatMoney(q.breakdown.perGuest)]);
     }
     if (q.breakdown.addOns) rows.push(['Add-ons', calc.formatMoney(q.breakdown.addOns)]);
@@ -1275,7 +1264,7 @@
 
   function reviewCard() {
     var q = quote();
-    var tier = tierById(state.tier);
+    var tier = tierById(displayedTier());
     var setup = tier ? tier.title + ' setup' : 'Your setup';
     var total = q.ready ? calc.formatMoney(q.amount) : (state.tier ? calc.formatMoney(calc.startingAmount(state.tier)) : '—');
     var facts = [];
@@ -2026,7 +2015,8 @@
   }
 
   function buildIntakePayload() {
-    var tier = tierById(state.tier);
+    var submittedTier = state.tier === 'custom' ? 'custom' : displayedTier();
+    var tier = tierById(submittedTier);
     var params = new URLSearchParams(window.location.search || '');
     var attribution = {
       landing_page_url: window.location.href,
@@ -2040,7 +2030,6 @@
       tier: state.tier === 'custom' ? 'custom' : state.tier,
       guestCount: state.guestCount,
       durationHours: state.durationHours,
-      addOns: state.tier === 'premium' ? state.addOns : [],
       locationMiles: state.locationMiles,
       budget: state.budget
     });
@@ -2062,9 +2051,9 @@
       event_location: location,
       event_city: state.eventCity || undefined,
       event_zip: state.eventZip || undefined,
-      event_type: tier ? tier.title : state.tier,
-      tier: state.tier,
-      tier_label: tier ? tier.title : state.tier,
+      event_type: tier ? tier.title : submittedTier,
+      tier: submittedTier,
+      tier_label: tier ? tier.title : submittedTier,
       duration_hours: state.durationHours,
       guest_count: state.guestCount,
       budget: state.budget || undefined,
@@ -2083,8 +2072,6 @@
       quoted_subtotal: quote.ready ? quote.quotedSubtotal : undefined,
       quoted_tax: quote.ready ? quote.tax : undefined,
       quoted_total: quote.ready ? quote.total : undefined,
-      add_on_count:
-        state.tier === 'premium' && Array.isArray(state.addOns) ? state.addOns.length : undefined,
       quote_source: 'reach-out',
       timezone: 'America/New_York',
       attribution: attribution
@@ -2185,10 +2172,10 @@
 
   function budgetOffer(choice) {
     if (!choice || choice.id === 'unsure') {
-      var popular = packageQuote('standard', 2, 50);
-      return { tier: 'standard', hours: 2, guests: 50, amount: popular.amount };
+      var popular = packageQuote('duo', 2, 50);
+      return { tier: 'duo', hours: 2, guests: 50, amount: popular.amount };
     }
-    var tiers = ['premium', 'standard', 'lean'];
+    var tiers = ['duo', 'solo'];
     var hoursOpts = [4, 3, 2, 1];
     var guestOpts = [125, 100, 75, 50, 24];
     var best = null;
@@ -2199,7 +2186,7 @@
           if (!q.ready || q.amount > choice.ceiling) return;
           var score = (3 - ti) * 1000000 + q.amount;
           if (!best || score > best.score) {
-            best = { tier: tier, hours: hours, guests: guests, amount: q.amount, score: score };
+            best = { tier: calc.effectiveTier(tier, guests) || tier, hours: hours, guests: guests, amount: q.amount, score: score };
           }
         });
       });
@@ -2210,7 +2197,7 @@
   function budgetSentence(choice, offer) {
     if (!offer) return 'That range is under our $500 minimum. Try the next one up, or send a note and we\u2019ll look.';
     var tier = tierById(offer.tier);
-    var name = tier ? tier.title : 'Signature';
+    var name = tier ? tier.title : 'Duo';
     var hours = offer.hours === 1 ? '1 hour' : offer.hours + ' hours';
     var guests = offer.guests === 24 ? 'under 25 guests' : 'up to ' + offer.guests + ' guests';
     var setup = name + ', ' + hours + ', ' + guests + '. ' + formatEstimate(offer.amount) + '.';
@@ -2312,7 +2299,6 @@
 
   function setTier(tier, rebuild) {
     state.tier = tier;
-    if (tier !== 'premium') state.addOns = [];
     if (rebuild !== false) {
       var was = currentStep() && currentStep().id;
       mount();
@@ -2458,7 +2444,7 @@
     tiersEl.classList.toggle('is-visible', showTiers);
     app.classList.toggle('has-tiers', showTiers);
     Array.prototype.forEach.call(tiersEl.querySelectorAll('[data-tier]'), function (btn) {
-      btn.classList.toggle('is-active', btn.getAttribute('data-tier') === state.tier);
+      btn.classList.toggle('is-active', btn.getAttribute('data-tier') === displayedTier());
     });
     syncDesktopMedia();
     refreshEstimate();
@@ -2704,7 +2690,7 @@
     var style = window.getComputedStyle(sw);
     var padL = parseFloat(style.paddingLeft) || 0;
     var padR = parseFloat(style.paddingRight) || 0;
-    return Math.max(1, (rect.width - padL - padR) / 3);
+    return Math.max(1, (rect.width - padL - padR) / Math.max(1, quoteTiers().length));
   }
 
   function onQuotePointerDown(event) {
@@ -2714,7 +2700,7 @@
     var thumb = sw.querySelector('.booking-quote__thumb');
     var startI = 0;
     quoteTiers().forEach(function (item, i) {
-      if (item.id === state.tier) startI = i;
+      if (item.id === displayedTier()) startI = i;
     });
     if (thumb) {
       var live = parseFloat(window.getComputedStyle(thumb).getPropertyValue('--quote-i'));
@@ -2976,7 +2962,7 @@
     if (ok) {
       event.preventDefault();
       if (ok.disabled || ok.getAttribute('aria-busy') === 'true') return;
-      if (!state.tier) state.tier = 'standard';
+      if (!state.tier) state.tier = 'duo';
       if (currentStep() && currentStep().id === 'welcome') {
         readFields();
         scheduleGeocode();
@@ -3122,7 +3108,7 @@
         }
       }
       event.preventDefault();
-      if (!state.tier) state.tier = 'standard';
+      if (!state.tier) state.tier = 'duo';
       if (currentStep() && currentStep().id === 'welcome') scheduleGeocode();
       go(1);
     }

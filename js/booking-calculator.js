@@ -4,16 +4,21 @@
  *
  * Do not duplicate this math elsewhere.
  *
- *   staffCount    = 1
+ *   staffCount    = guests > 100 ? 2 : (tier == solo ? 1 : 2)
  *   resourceCount = 1
  *   staffing      = staffCount * hourlyPerStaff * hours
  *   resources     = resourceCount * resourceFee
  *   guestFee      = guests * perGuest
  *   travel        = roundTripMiles * travelRatePerMile
- *   addOnTotal    = tier == premium ? addOns * addOnPrice : 0
- *   subtotal      = max(staffing + resources + guestFee + travel + addOnTotal, minimumCharge)
+ *   subtotal      = max(staffing + resources + guestFee + travel, minimumCharge)
+ *
  *   tax           = round(subtotal * salesTaxRate, 2)
  *   total         = subtotal + tax
+ *
+ * Solo and Duo use the Standard resource fee and per-guest rate.
+ * They differ only in staffing: Solo is one staff member, Duo is two.
+ * Duo is the default.
+ * Over 100 guests, staffing is always two baristas.
  */
 (function (root) {
   'use strict';
@@ -28,30 +33,31 @@
     capacityPerHour: 50,
     minimumCharge: 500,
     resourceGuestThreshold: 100,
+    doubleStaffGuestThreshold: 100,
     taxRate: 0.07,
     travelRatePerMile: 0.76,
     hourlyPerStaff: 45,
-    addOnPrice: 250,
-    lean: {
-      resourceFee: 200,
-      perGuest: 3.25
-    },
     standard: {
-      resourceFee: 300,
-      perGuest: 6
-    },
-    premium: {
       resourceFee: 300,
       perGuest: 6
     }
   };
+  RATES.solo = RATES.standard;
+  RATES.duo = RATES.standard;
 
   var TIER_LABELS = {
-    lean: 'Lean',
-    standard: 'Standard',
-    premium: 'Premium',
+    solo: 'Solo',
+    duo: 'Duo',
     custom: 'Custom'
   };
+
+  var DEFAULT_TIER = 'duo';
+
+  function normalizeTier(tier) {
+    if (tier === 'solo') return 'solo';
+    if (tier === 'duo' || tier === 'standard' || tier === 'lean' || tier === 'premium' || !tier) return DEFAULT_TIER;
+    return null;
+  }
 
   function toNumber(value) {
     var n = typeof value === 'number' ? value : parseFloat(String(value || '').replace(/[^0-9.]/g, ''));
@@ -62,8 +68,15 @@
     return Math.round((toNumber(value) + Number.EPSILON) * 100) / 100;
   }
 
-  function staffCount() {
-    return 1;
+  function effectiveTier(tier, guestCount) {
+    var normalized = normalizeTier(tier);
+    if (!normalized) return null;
+    if (toNumber(guestCount) > RATES.doubleStaffGuestThreshold) return 'duo';
+    return normalized;
+  }
+
+  function staffCount(tier, guestCount) {
+    return effectiveTier(tier, guestCount) === 'solo' ? 1 : 2;
   }
 
   function resourceCount() {
@@ -71,10 +84,7 @@
   }
 
   function tierConfig(tier) {
-    if (tier === 'lean') return RATES.lean;
-    if (tier === 'standard') return RATES.standard;
-    if (tier === 'premium') return RATES.premium;
-    return null;
+    return normalizeTier(tier) ? RATES.standard : null;
   }
 
   function staffingPerPerson() {
@@ -82,7 +92,7 @@
   }
 
   function staffingRate(tier, guestCount) {
-    return staffCount(guestCount) * RATES.hourlyPerStaff;
+    return staffCount(tier, guestCount) * RATES.hourlyPerStaff;
   }
 
   function travelFeeFromRoundTrip(roundTripMiles) {
@@ -116,23 +126,18 @@
       // legacy one-way miles → round trip
       roundTripMiles = Math.max(0, toNumber(input.locationMiles) * 2);
     }
-    var addOnCount = Math.max(0, Math.round(toNumber(input && (input.addOnCount != null ? input.addOnCount : input.addOns))));
-    if (Array.isArray(input && input.addOns)) {
-      addOnCount = input.addOns.length;
-    }
     var budget = toNumber(input && input.budget);
 
-    var calcTier = tier === 'custom' ? null : tier;
+    var calcTier = tier === 'custom' ? null : normalizeTier(tier);
     var cfg = calcTier ? tierConfig(calcTier) : null;
-    var people = calcTier ? staffCount(guests) : 0;
+    var people = calcTier ? staffCount(calcTier, guests) : 0;
     var resources = calcTier ? resourceCount(guests) : 0;
     var perPerson = calcTier ? RATES.hourlyPerStaff : 0;
     var staffing = calcTier && hours ? roundMoney(people * perPerson * hours) : 0;
     var resourceFee = cfg ? roundMoney(resources * cfg.resourceFee) : 0;
     var perGuest = cfg && guests ? roundMoney(cfg.perGuest * guests) : 0;
-    var extras = calcTier === 'premium' ? roundMoney(addOnCount * RATES.addOnPrice) : 0;
     var travel = roundTripMiles != null ? travelFeeFromRoundTrip(roundTripMiles) : 0;
-    var beforeFloor = roundMoney(staffing + resourceFee + perGuest + travel + extras);
+    var beforeFloor = roundMoney(staffing + resourceFee + perGuest + travel);
     var quotedSubtotal = calcTier && guests > 0 && hours > 0
       ? Math.max(RATES.minimumCharge, beforeFloor)
       : beforeFloor;
@@ -149,7 +154,7 @@
 
     var recommendedTier = null;
     if (tier === 'custom' && budget > 0 && guests > 0 && hours > 0) {
-      recommendedTier = matchBudget(budget, guests, hours, addOnCount, roundTripMiles);
+      recommendedTier = matchBudget(budget, guests, hours, roundTripMiles);
     }
 
     return {
@@ -165,8 +170,8 @@
         staffingRate: perPerson,
         resourceFee: resourceFee,
         perGuest: perGuest,
-        addOns: extras,
-        addOnCount: extras ? addOnCount : 0,
+        addOns: 0,
+        addOnCount: 0,
         travel: travel,
         travelPending: roundTripMiles == null,
         tax: tax,
@@ -179,34 +184,19 @@
     };
   }
 
-  function matchBudget(budget, guests, hours, addOnCount, roundTripMiles) {
-    var lean = calculate({
-      tier: 'lean',
+  function matchBudget(budget, guests, hours, roundTripMiles) {
+    var duo = calculate({
+      tier: 'duo',
       guestCount: guests,
       durationHours: hours,
       roundTripMiles: roundTripMiles
     }).amount;
-    var standard = calculate({
-      tier: 'standard',
-      guestCount: guests,
-      durationHours: hours,
-      roundTripMiles: roundTripMiles
-    }).amount;
-    var premium = calculate({
-      tier: 'premium',
-      guestCount: guests,
-      durationHours: hours,
-      roundTripMiles: roundTripMiles,
-      addOnCount: addOnCount
-    }).amount;
-    if (budget >= premium) return 'premium';
-    if (budget >= standard) return 'standard';
-    if (budget >= lean) return 'lean';
-    return 'lean';
+    if (budget >= duo) return 'duo';
+    return 'solo';
   }
 
   function startingAmount(tier) {
-    return calculate({ tier: tier, guestCount: 1, durationHours: 1, roundTripMiles: 0 }).quotedSubtotal;
+    return calculate({ tier: normalizeTier(tier) || DEFAULT_TIER, guestCount: 1, durationHours: 1, roundTripMiles: 0 }).quotedSubtotal;
   }
 
   function formatMoney(amount) {
@@ -225,6 +215,7 @@
     calculate: calculate,
     startingAmount: startingAmount,
     staffCount: staffCount,
+    effectiveTier: effectiveTier,
     resourceCount: resourceCount,
     staffingRate: staffingRate,
     travelFeeFromOneWay: travelFeeFromOneWay,
