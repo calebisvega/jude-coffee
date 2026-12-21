@@ -1,11 +1,11 @@
 /**
  * Jude Coffee — quote calculator
- * Spec: jude-pricing-formulavnew.md (Nov 17, 2026)
+ * Spec: Private Event Pricing Formula v3
  *
  * Do not duplicate this math elsewhere.
  *
- *   staffCount    = guests > 75 ? 2 : 1
- *   resourceCount = guests > 100 ? 2 : 1
+ *   staffCount    = 1
+ *   resourceCount = 1
  *   staffing      = staffCount * hourlyPerStaff * hours
  *   resources     = resourceCount * resourceFee
  *   guestFee      = guests * perGuest
@@ -27,23 +27,22 @@
   var RATES = {
     capacityPerHour: 50,
     minimumCharge: 500,
-    staffGuestThreshold: 75,
     resourceGuestThreshold: 100,
     taxRate: 0.07,
     travelRatePerMile: 0.76,
-    hourlyPerStaff: 100,
+    hourlyPerStaff: 45,
     addOnPrice: 250,
     lean: {
       resourceFee: 200,
       perGuest: 3.25
     },
     standard: {
-      resourceFee: 275,
-      perGuest: 5.13
+      resourceFee: 300,
+      perGuest: 6
     },
     premium: {
-      resourceFee: 275,
-      perGuest: 5.13
+      resourceFee: 300,
+      perGuest: 6
     }
   };
 
@@ -63,12 +62,12 @@
     return Math.round((toNumber(value) + Number.EPSILON) * 100) / 100;
   }
 
-  function staffCount(guestCount) {
-    return toNumber(guestCount) > RATES.staffGuestThreshold ? 2 : 1;
+  function staffCount() {
+    return 1;
   }
 
-  function resourceCount(guestCount) {
-    return toNumber(guestCount) > RATES.resourceGuestThreshold ? 2 : 1;
+  function resourceCount() {
+    return 1;
   }
 
   function tierConfig(tier) {
