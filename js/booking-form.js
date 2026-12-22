@@ -2462,7 +2462,7 @@
     burst.className = 'booking-inquire-burst';
     burst.setAttribute('aria-hidden', 'true');
     burst.innerHTML =
-      '<img class="booking-inquire-burst__mug" src="/images/illus-mug-green.png" alt="" width="200" height="280">';
+      '<img class="booking-inquire-burst__mug" src="/images/illus-mug-green.png?v=20261221green1" alt="" width="200" height="280">';
     document.body.appendChild(burst);
     document.body.classList.add('is-inquire-celebrating');
     window.requestAnimationFrame(function () {

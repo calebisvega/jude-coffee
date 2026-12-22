@@ -19,7 +19,7 @@ function expiredDeckResponse() {
     main{min-height:100%;display:grid;place-items:center;padding:2rem;text-align:center}
     h1{margin:0 0 .75rem;font-size:clamp(1.5rem,4vw,2.25rem);font-weight:600;letter-spacing:-.02em}
     p{margin:0;color:rgba(245,245,240,.6);font-size:.95rem}
-    a{color:#69966b;text-decoration:none}
+    a{color:#5a9567;text-decoration:none}
     a:hover{text-decoration:underline}
   </style>
 </head>

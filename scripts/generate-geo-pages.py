@@ -651,18 +651,18 @@ def page(c: dict, photo_i: int) -> str:
   <meta name="twitter:title" content="{esc(og_title)}">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="https://judecoffee.com{hero}">
-  <meta name="theme-color" content="#69966B">
+  <meta name="theme-color" content="#5a9567">
   <title>{esc(title)}</title>
   <script type="application/ld+json">
 {schema_json}
   </script>
-  <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
-  <link rel="icon" href="/images/icon-mug-48.png" type="image/png" sizes="48x48">
-  <link rel="apple-touch-icon" href="/images/icon-mug-180.png">
+  <link rel="icon" href="/images/favicon.png?v=20261221green1" type="image/png" sizes="32x32">
+  <link rel="icon" href="/images/icon-mug-48.png?v=20261221green1" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/images/icon-mug-180.png?v=20261221green1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600&family=Inter:wght@200;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v={CACHE}">
+  <link rel="stylesheet" href="/css/styles.css?v=20261221green2">
   <link rel="stylesheet" href="/css/mobile.css?v={CACHE}">
 </head>
 <body class="page-geo page-geo--{slug}">

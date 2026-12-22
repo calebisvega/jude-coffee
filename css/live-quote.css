@@ -3,7 +3,7 @@
 .page-live-quote {
   min-height: 100dvh;
   background:
-    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(105, 150, 107, 0.12), transparent 55%),
+    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(90, 149, 103, 0.12), transparent 55%),
     radial-gradient(ellipse 60% 40% at 90% 100%, rgba(100, 149, 182, 0.1), transparent 50%),
     var(--off-white, #fafaf7);
   color: var(--charcoal, #2c2c2c);
@@ -17,7 +17,7 @@
   font-size: 0.75rem;
   letter-spacing: 0.04em;
   color: rgba(244, 247, 238, 0.92);
-  background: var(--sage-dark, #557a59);
+  background: var(--sage-dark, #5a9567);
 }
 
 .live-quote {
@@ -47,7 +47,7 @@
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--sage, #69966b);
+  color: var(--sage, #5a9567);
 }
 
 .live-quote__layout {
@@ -97,8 +97,8 @@
 
 .live-quote__tier.is-active,
 .live-quote__tier[aria-pressed='true'] {
-  background: var(--sage, #69966b);
-  border-color: var(--sage, #69966b);
+  background: var(--sage, #5a9567);
+  border-color: var(--sage, #5a9567);
   color: var(--cream, #f4f7ee);
 }
 
@@ -143,8 +143,8 @@
 }
 
 .live-quote__field input:focus {
-  border-color: var(--sage, #69966b);
-  box-shadow: 0 0 0 3px rgba(105, 150, 107, 0.18);
+  border-color: var(--sage, #5a9567);
+  box-shadow: 0 0 0 3px rgba(90, 149, 103, 0.18);
 }
 
 .live-quote__field input::placeholder {
@@ -193,7 +193,7 @@
 
 .live-quote__suggest-option.is-active,
 .live-quote__suggest-option:hover {
-  background: rgba(105, 150, 107, 0.14);
+  background: rgba(90, 149, 103, 0.14);
 }
 
 .live-quote__distance {
@@ -345,7 +345,7 @@
 }
 
 .live-quote__cortado-lead a {
-  color: var(--sage-dark, #557a59);
+  color: var(--sage-dark, #5a9567);
 }
 
 .live-quote__cortado-form {
@@ -373,8 +373,8 @@
 }
 
 .live-quote__cortado-form textarea:focus {
-  border-color: var(--sage, #69966b);
-  box-shadow: 0 0 0 3px rgba(105, 150, 107, 0.18);
+  border-color: var(--sage, #5a9567);
+  box-shadow: 0 0 0 3px rgba(90, 149, 103, 0.18);
 }
 
 .live-quote__cortado-actions {
@@ -389,7 +389,7 @@
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: var(--sage, #69966b);
+  background: var(--sage, #5a9567);
   color: var(--cream, #f4f7ee);
   padding: 0.85rem 1.35rem;
   font-family: var(--font-tagline, 'DM Sans', system-ui, sans-serif);
@@ -415,7 +415,7 @@
 }
 
 .live-quote__submit-status.is-ok {
-  color: var(--sage-dark, #557a59);
+  color: var(--sage-dark, #5a9567);
 }
 
 @media (max-width: 820px) {

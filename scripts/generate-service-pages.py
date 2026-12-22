@@ -575,7 +575,7 @@ def page(c: dict) -> str:
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(c["og_title"])}">
   <meta name="twitter:description" content="{esc(c["meta"])}">
-  <meta name="theme-color" content="#69966B">
+  <meta name="theme-color" content="#5a9567">
   <title>{esc(c["name"])} | Jude</title>
   <script type="application/ld+json">
 {json.dumps(schema, indent=2, ensure_ascii=False)}
