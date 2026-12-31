@@ -194,8 +194,12 @@
     submitted: false,
     submitStatus: '',
     submissionId: '',
+    detailsSentKey: '',
     submitRevision: 0
   };
+
+  var leadRequest = Promise.resolve();
+  var sentContact = { name: '', phone: '' };
 
   if (!state.tier) state.tier = 'duo';
   if (teamQuote) {
@@ -2014,6 +2018,12 @@
     return String(email || '').trim().toLowerCase() === 'info@judecoffee.com';
   }
 
+  function followupInterests() {
+    return FOLLOWUP_ADDONS.concat([FOLLOWUP_MEET]).filter(function (item) {
+      return state.addOns.indexOf(item.id) >= 0;
+    }).map(function (item) { return item.title; });
+  }
+
   function buildIntakePayload() {
     var submittedTier = state.tier === 'custom' ? 'custom' : displayedTier();
     var tier = tierById(submittedTier);
@@ -2060,12 +2070,8 @@
       additional_info: (function () {
         var bits = [];
         if (state.contactNote) bits.push(state.contactNote);
-        if (state.addOns && state.addOns.length) {
-          var labels = FOLLOWUP_ADDONS.concat([FOLLOWUP_MEET]).filter(function (item) {
-            return state.addOns.indexOf(item.id) >= 0;
-          }).map(function (item) { return item.title; });
-          if (labels.length) bits.push('Interests: ' + labels.join(', '));
-        }
+        var labels = followupInterests();
+        if (labels.length) bits.push('Interests: ' + labels.join(', '));
         return bits.length ? bits.join('\n') : undefined;
       })(),
       round_trip_miles: roundTripMiles,
@@ -2106,7 +2112,8 @@
     state.submitStatus = 'sending';
     paintDone();
     var key = intakeIdempotencyKey();
-    return fetch('/api/leads', {
+    sentContact = { name: state.contactName, phone: state.contactPhone };
+    leadRequest = fetch('/api/leads', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -2138,6 +2145,53 @@
       state.submitStatus = 'error';
       paintDone();
       return { ok: false, error: 'network', message: 'Could not reach the Jude intake.' };
+    });
+    return leadRequest;
+  }
+
+  function shortHash(text) {
+    var hash = 5381;
+    var i;
+    for (i = 0; i < text.length; i++) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
+    return hash.toString(36);
+  }
+
+  /* Optional details typed on the thank-you page. Cortado has no way to add to
+     a saved lead, so they go in as a second lead marked as extra details. */
+  function submitFollowupDetails() {
+    return leadRequest.then(function () {
+      // The first inquiry never saved: send everything together instead.
+      if (state.submitStatus !== 'accepted') return submitLeadToCortado();
+
+      var phoneChanged = state.contactPhone && state.contactPhone !== sentContact.phone;
+      var nameChanged = state.contactName && state.contactName !== sentContact.name;
+      if (!state.contactNote && !followupInterests().length && !phoneChanged && !nameChanged) {
+        return { ok: false, message: 'Add a detail above and we\'ll pass it along.' };
+      }
+      if (state.contactPhone && !phoneLooksValid(state.contactPhone)) {
+        return { ok: false, message: 'Hmm\u2026 that phone number doesn\'t look right.' };
+      }
+      if (isJudeTestEmail(state.contactEmail)) return { ok: true, skipped: true, reason: 'test_email' };
+
+      var payload = buildIntakePayload();
+      payload.quote_source = 'Extra details for an inquiry already sent, not a new event';
+      if (phoneChanged) {
+        payload.additional_info = ['Phone: ' + state.contactPhone, payload.additional_info].filter(Boolean).join('\n');
+      }
+      var body = JSON.stringify(payload);
+      var key = 'jude-details-' + shortHash(body) + '-' + state.contactEmail.slice(0, 200);
+      if (key === state.detailsSentKey) return { ok: true };
+      return fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+        body: body
+      }).then(function (res) {
+        if (res.status !== 202) throw new Error('not accepted');
+        state.detailsSentKey = key;
+        return { ok: true };
+      }).catch(function () {
+        return { ok: false, message: 'Couldn\'t send right now. Please try again or email info@judecoffee.com.' };
+      });
     });
   }
 
@@ -2836,8 +2890,7 @@
       readFields();
       followSend.setAttribute('aria-busy', 'true');
       followSend.disabled = true;
-      // Keep the same lead — do not force a second Cortado create.
-      submitLeadToCortado().then(function (result) {
+      submitFollowupDetails().then(function (result) {
         followSend.removeAttribute('aria-busy');
         followSend.disabled = false;
         if (!result.ok) {
