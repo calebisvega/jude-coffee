@@ -150,7 +150,7 @@
     { id: '26-50', label: '26\u201350', guests: 50, min: 26, max: 50 },
     { id: '51-75', label: '51\u201375', guests: 75, min: 51, max: 75 },
     { id: '76-100', label: '76\u2013100', guests: 100, min: 76, max: 100 },
-    { id: '101-plus', label: '101+', guests: 125, min: 101, max: 175 }
+    { id: '101-plus', label: '101+', guests: 125, min: 101, max: 300 }
   ];
 
   var BUDGET_CHOICES = [
@@ -165,7 +165,11 @@
     { id: '1', label: '1', hours: 1 },
     { id: '2', label: '2', hours: 2 },
     { id: '3', label: '3', hours: 3 },
-    { id: '4', label: '4', hours: 4 }
+    { id: '4', label: '4', hours: 4 },
+    { id: '5', label: '5', hours: 5 },
+    { id: '6', label: '6', hours: 6 },
+    { id: '7', label: '7', hours: 7 },
+    { id: '8', label: '8', hours: 8 }
   ];
 
   /** Flip to true when Caleb asks to resume Cortado intake. */
@@ -177,6 +181,7 @@
     durationHours: '',
     addOns: [],
     eventDate: '',
+    eventDates: [],
     eventZip: '',
     eventCity: '',
     budgetChoice: '',
@@ -500,9 +505,9 @@
                       '</span>' +
                     '</div>'
                   ) +
-                  welcomeQuestion('date', 'When\u2019s the event?',
+                  welcomeQuestion('date', 'What day(s) for your event?',
                     '<div class="booking-welcome__field">' +
-                      '<span class="booking-welcome__field-label">When\u2019s the event?</span>' +
+                      '<span class="booking-welcome__field-label">What day(s) for your event?</span>' +
                       '<span class="booking-welcome__input-row">' +
                         welcomeCalendarMarkup() +
                         welcomeNextButton() +
@@ -844,9 +849,68 @@
     return full ? full.replace(/, \d{4}$/, '') : '';
   }
 
+  function isISODate(value) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(value || ''));
+  }
+
+  function parseEventDates(raw) {
+    var seen = {};
+    return String(raw || '').split(',').map(function (part) {
+      return part.trim();
+    }).filter(function (iso) {
+      if (!isISODate(iso) || seen[iso]) return false;
+      seen[iso] = true;
+      return true;
+    }).sort();
+  }
+
+  function selectedEventDates() {
+    var dates = parseEventDates((state.eventDates || []).join(','));
+    if (!dates.length && isISODate(state.eventDate)) dates = [state.eventDate];
+    return dates;
+  }
+
+  function setEventDates(dates) {
+    var next = parseEventDates((dates || []).join(','));
+    state.eventDates = next;
+    state.eventDate = next[0] || '';
+  }
+
+  function toggleEventDate(iso) {
+    if (!isISODate(iso)) return;
+    var dates = selectedEventDates();
+    var index = dates.indexOf(iso);
+    if (index >= 0) dates.splice(index, 1);
+    else dates.push(iso);
+    setEventDates(dates);
+  }
+
+  function dateSelectionValid() {
+    return selectedEventDates().length > 0;
+  }
+
+  function shortMonthDay(iso) {
+    if (!isISODate(iso)) return '';
+    var parts = iso.split('-');
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function formatSelectedDates(style) {
+    var dates = selectedEventDates();
+    if (!dates.length) return '';
+    if (dates.length === 1) {
+      return style === 'short' ? shortEventDate(dates[0]) : formatEventDate(dates[0]);
+    }
+    var labels = dates.map(shortMonthDay);
+    if (labels.length <= 3) return labels.join(', ');
+    return labels[0] + ' + ' + (labels.length - 1) + ' more';
+  }
+
   function quoteEcho() {
     var bits = [];
-    var when = shortEventDate(state.eventDate);
+    var when = formatSelectedDates('short');
     if (when) bits.push(when);
     if (state.locationAddress) bits.push(state.locationAddress);
     else if (state.eventCity) bits.push(state.eventCity);
@@ -1069,6 +1133,11 @@
       var parts = state.eventDate.split('-');
       if (parts.length === 3) return new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
     }
+    var firstDate = selectedEventDates()[0];
+    if (firstDate) {
+      var firstParts = firstDate.split('-');
+      if (firstParts.length === 3) return new Date(Number(firstParts[0]), Number(firstParts[1]) - 1, 1);
+    }
     var now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   }
@@ -1080,24 +1149,25 @@
     var firstDow = new Date(year, month, 1).getDay();
     var dim = new Date(year, month + 1, 0).getDate();
     var today = toISODate(new Date());
-    var selected = state.eventDate;
+    var selectedDates = selectedEventDates();
     var label = new Date(year, month, 1).toLocaleString('en-US', { month: 'short', year: 'numeric' });
     var cells = [];
     var i;
     for (i = 0; i < firstDow; i++) cells.push('<span class="booking-cal__blank"></span>');
     for (i = 1; i <= dim; i++) {
       var iso = year + '-' + pad2(month + 1) + '-' + pad2(i);
+      var on = selectedDates.indexOf(iso) >= 0;
       var cls = 'booking-cal__day';
-      if (iso === selected) cls += ' is-selected';
+      if (on) cls += ' is-selected';
       if (iso === today) cls += ' is-today';
       if (iso < today) cls += ' is-past';
       cells.push(
         '<button type="button" class="' + cls + '" data-pick-date="' + iso + '"' +
           (iso < today ? ' disabled' : '') +
-          ' aria-pressed="' + (iso === selected) + '">' + i + '</button>'
+          ' aria-pressed="' + on + '">' + i + '</button>'
       );
     }
-    var dateLabel = selected ? formatEventDate(selected) : 'Add a date';
+    var dateLabel = selectedDates.length ? formatSelectedDates() : 'Add a date';
     var panel = '';
     if (calOpen) {
       panel =
@@ -1134,29 +1204,31 @@
     var firstDow = new Date(year, month, 1).getDay();
     var dim = new Date(year, month + 1, 0).getDate();
     var today = toISODate(new Date());
-    var selected = state.eventDate;
+    var selectedDates = selectedEventDates();
+    var selected = selectedDates.join(',');
     var label = new Date(year, month, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
     var cells = [];
     var i;
     for (i = 0; i < firstDow; i++) cells.push('<span class="booking-cal__blank"></span>');
     for (i = 1; i <= dim; i++) {
       var iso = year + '-' + pad2(month + 1) + '-' + pad2(i);
+      var on = selectedDates.indexOf(iso) >= 0;
       var cls = 'booking-cal__day';
-      if (iso === selected) cls += ' is-selected';
+      if (on) cls += ' is-selected';
       if (iso === today) cls += ' is-today';
       if (iso < today) cls += ' is-past';
       cells.push(
         '<button type="button" class="' + cls + '" data-pick-date="' + iso + '"' +
           (iso < today ? ' disabled' : '') +
-          ' aria-pressed="' + (iso === selected) + '">' + i + '</button>'
+          ' aria-pressed="' + on + '">' + i + '</button>'
       );
     }
-    var dateLabel = selected ? formatEventDate(selected) : 'mm/dd/yyyy';
+    var dateLabel = selectedDates.length ? formatSelectedDates() : 'mm/dd/yyyy';
     return (
       '<div class="booking-welcome__cal" data-cal>' +
         '<input type="hidden" id="booking-welcome-date" value="' + escapeHtml(selected) + '">' +
         '<button type="button" class="booking-welcome__date-btn" data-cal-toggle>' +
-          '<span class="booking-welcome__date-value' + (selected ? '' : ' is-empty') + '">' + escapeHtml(dateLabel) + '</span>' +
+          '<span class="booking-welcome__date-value' + (selectedDates.length ? '' : ' is-empty') + '">' + escapeHtml(dateLabel) + '</span>' +
         '</button>' +
         '<div class="booking-welcome__date-drop' + (calOpen ? ' is-open' : '') + '"' + (calOpen ? '' : ' inert') + '>' +
           '<div class="booking-welcome__date-clip">' +
@@ -1274,7 +1346,7 @@
     else if (state.guestCount) facts.push(state.guestCount + ' guests');
     if (lengthChoice) facts.push(lengthChoice.hours === 1 ? '1 hour' : lengthChoice.hours + ' hours');
     else if (state.durationHours) facts.push(state.durationHours + ' hours');
-    if (state.eventDate) facts.push(formatEventDate(state.eventDate));
+    if (selectedEventDates().length) facts.push(formatSelectedDates());
     if (state.locationAddress) facts.push(escapeHtml(state.locationAddress));
     else if (state.eventZip) facts.push('ZIP ' + escapeHtml(state.eventZip));
     if (state.contactName) facts.push(escapeHtml(state.contactName));
@@ -1317,6 +1389,7 @@
     syncChrome();
     focusActive();
     bindWelcomeBars(stage);
+    Array.prototype.forEach.call(stage.querySelectorAll('[data-scrub="hours"]'), paintHoursReadout);
     syncWelcomeArrow();
     Array.prototype.forEach.call(stage.querySelectorAll('[data-step="path"]'), bindPathReveal);
   }
@@ -1389,7 +1462,7 @@
       state.contactName = fieldValue(node, 'booking-welcome-name');
       state.contactEmail = fieldValue(node, 'booking-welcome-email');
       state.contactPhone = fieldValue(node, 'booking-welcome-phone');
-      state.eventDate = fieldValue(node, 'booking-welcome-date');
+      setEventDates(parseEventDates(fieldValue(node, 'booking-welcome-date')));
       var nextPlace = fieldValue(node, 'booking-welcome-place');
       if (nextPlace !== state.locationAddress) {
         state.locationAddress = nextPlace;
@@ -1486,7 +1559,7 @@
     return [
       { id: 'name', ok: nameLooksValid(state.contactName) },
       { id: 'email', ok: contactLooksValid() },
-      { id: 'date', ok: /^\d{4}-\d{2}-\d{2}$/.test(state.eventDate) },
+      { id: 'date', ok: dateSelectionValid() },
       { id: 'location', ok: locationLooksValid() },
       { id: 'guests', ok: guestsLookValid() },
       { id: 'length', ok: hoursLookValid() }
@@ -1531,7 +1604,7 @@
       var contactBits = [String(state.contactEmail || '').trim(), phoneAnswer].filter(Boolean);
       return contactBits.length ? contactBits.join('  \u00b7  ') : 'Where should we contact you?';
     }
-    if (id === 'date') return shortEventDate(state.eventDate) || 'When\u2019s the event?';
+    if (id === 'date') return formatSelectedDates('short') || 'What day(s) for your event?';
     if (id === 'location') {
       return state.locationAddress || state.eventCity || state.eventZip || 'Where\u2019s your event?';
     }
@@ -1585,7 +1658,7 @@
   function welcomeReady() {
     return nameLooksValid(state.contactName) &&
       contactLooksValid() &&
-      /^\d{4}-\d{2}-\d{2}$/.test(state.eventDate) &&
+      dateSelectionValid() &&
       guestsLookValid() &&
       hoursLookValid() &&
       locationLooksValid();
@@ -1599,7 +1672,7 @@
     var hours = stage.querySelector('#booking-hours');
     if (hours) hours.value = state.durationHours;
     var dateValue = stage.querySelector('[data-step="details"] .booking-cal__value');
-    if (dateValue) dateValue.textContent = state.eventDate ? formatEventDate(state.eventDate) : 'Add a date';
+    if (dateValue) dateValue.textContent = selectedEventDates().length ? formatSelectedDates() : 'Add a date';
   }
 
   function placeWelcomeThumb(group) {
@@ -1630,17 +1703,43 @@
     group.setAttribute('aria-valuenow', index >= 0 ? String(index) : '');
     group.setAttribute('aria-valuetext', index >= 0 && stops[index] ? stops[index].textContent : 'Not chosen');
     placeWelcomeThumb(group);
+    if (group.getAttribute('data-scrub') === 'hours') paintHoursReadout(group);
+  }
+
+  function paintHoursReadout(bar) {
+    if (!bar || bar.classList.contains('is-scrubbing')) return;
+    var hours = parseFloat(state.durationHours);
+    var labeled = hours % 1 === 0;
+    var scrub = bar.querySelector('[data-scrub-value]');
+    if (!scrub) return;
+    bar.classList.toggle('is-between', Number.isFinite(hours) && hours > 0 && !labeled);
+    if (!Number.isFinite(hours) || hours <= 0 || labeled) {
+      if (!bar.classList.contains('is-scrubbing')) {
+        scrub.hidden = true;
+        scrub.textContent = '';
+        scrub.style.left = '';
+      }
+      return;
+    }
+    Array.prototype.forEach.call(bar.querySelectorAll('.booking-welcome__bar-stop'), function (stop) {
+      stop.classList.add('is-dim');
+      stop.classList.remove('is-selected');
+    });
+    scrub.hidden = false;
+    scrub.textContent = String(hours) + (hours === 1 ? ' hr' : ' hrs');
+    scrub.style.left = ((hours - 0.5) / LENGTH_CHOICES.length * 100) + '%';
+    bar.setAttribute('aria-valuetext', scrub.textContent);
   }
 
   function setGuestExact(count) {
-    var n = Math.max(10, Math.min(175, Math.round(count)));
+    var n = Math.max(10, Math.min(300, Math.round(count)));
     state.guestCount = String(n);
     state.guestRange = rangeForCount(n);
   }
 
   function setHoursExact(hours) {
     var h = Math.round(Number(hours) * 2) / 2;
-    h = Math.max(1, Math.min(4, h));
+    h = Math.max(1, Math.min(8, h));
     state.durationHours = String(h);
     state.hoursChoice = h % 1 === 0 ? String(h) : String(h);
   }
@@ -1648,10 +1747,10 @@
   function guestValueFromBar(bar, clientX) {
     var rect = bar.getBoundingClientRect();
     var t = (clientX - rect.left) / Math.max(1, rect.width);
-    t = Math.max(0, Math.min(0.999, t));
+    t = Math.max(0, Math.min(1, t));
     var seg = t * GUEST_RANGES.length;
     var index = Math.min(GUEST_RANGES.length - 1, Math.floor(seg));
-    var local = seg - index;
+    var local = Math.min(1, seg - index);
     var range = GUEST_RANGES[index];
     return Math.round(range.min + (range.max - range.min) * local);
   }
@@ -1660,8 +1759,9 @@
     var rect = bar.getBoundingClientRect();
     var t = (clientX - rect.left) / Math.max(1, rect.width);
     t = Math.max(0, Math.min(1, t));
-    var raw = 1 + t * 3;
-    return Math.round(raw * 2) / 2;
+    // Each hour's number sits in the middle of its own slot, so 0.5 is the left edge.
+    var raw = 0.5 + t * LENGTH_CHOICES.length;
+    return Math.max(1, Math.min(LENGTH_CHOICES.length, Math.round(raw * 2) / 2));
   }
 
   function paintScrubBar(bar, label, clientX, opts) {
@@ -1779,6 +1879,7 @@
           welcomeHold = '';
           clearScrubBar(bar);
           paintWelcomeChips(bar, kind === 'guests' ? state.guestRange : state.hoursChoice);
+          if (kind === 'hours') paintHoursReadout(bar);
           syncWelcomeIntoLaterSteps();
           syncWelcomeArrow();
           refreshEstimate();
@@ -1856,7 +1957,7 @@
   function questionIsValid(id) {
     if (id === 'name') return nameLooksValid(state.contactName);
     if (id === 'email') return contactLooksValid();
-    if (id === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(state.eventDate);
+    if (id === 'date') return dateSelectionValid();
     if (id === 'location') return locationLooksValid();
     if (id === 'guests') return guestsLookValid();
     if (id === 'length') return hoursLookValid();
@@ -1945,8 +2046,8 @@
         showError('How many hours should we be there?');
         return false;
       }
-      if (!state.eventDate) {
-        showError('Pick a date — even a guess is fine.');
+      if (!dateSelectionValid()) {
+        showError('Pick a day — even a guess is fine.');
         return false;
       }
       if (state.locationAddress.length < 4) {
@@ -2000,7 +2101,7 @@
       state.contactEmail || '',
       state.contactPhone || '',
       state.contactName || '',
-      state.eventDate || '',
+      selectedEventDates().join(',') || '',
       state.tier || '',
       state.guestCount || '',
       state.durationHours || ''
@@ -2059,6 +2160,11 @@
       budget: state.budget || undefined,
       additional_info: (function () {
         var bits = [];
+        var dates = selectedEventDates();
+        if (dates.length > 1) {
+          bits.push('Event dates: ' + dates.join(', '));
+          bits.push('Hours, guests and quoted totals above are per day, for ' + dates.length + ' days.');
+        }
         if (state.contactNote) bits.push(state.contactNote);
         if (state.addOns && state.addOns.length) {
           var labels = FOLLOWUP_ADDONS.concat([FOLLOWUP_MEET]).filter(function (item) {
@@ -2088,7 +2194,7 @@
     if (state.submitted && state.submitStatus === 'accepted') {
       return Promise.resolve({ ok: true, submission_id: state.submissionId });
     }
-    if (!contactLooksValid() || !/^\d{4}-\d{2}-\d{2}$/.test(state.eventDate)) {
+    if (!contactLooksValid() || !dateSelectionValid()) {
       return Promise.resolve({
         ok: false,
         error: 'invalid_field',
@@ -2792,6 +2898,7 @@
       event.preventDefault();
       readFields();
       var questionEl = nextBtn.closest('[data-welcome-q]');
+      if (questionEl && questionEl.getAttribute('data-welcome-q') === 'date') calOpen = false;
       if (questionEl && questionIsValid(questionEl.getAttribute('data-welcome-q'))) {
         advanceWelcomeFrom(questionEl, nextBtn);
       }
@@ -2876,9 +2983,9 @@
     var day = event.target.closest('[data-pick-date]');
     if (day && !day.disabled) {
       event.preventDefault();
-      state.eventDate = day.getAttribute('data-pick-date');
-      calOpen = false;
-      welcomeHold = '';
+      toggleEventDate(day.getAttribute('data-pick-date'));
+      calOpen = true;
+      welcomeHold = currentStep() && currentStep().id === 'welcome' ? 'date' : '';
       paintCalendar();
       queueWelcomeLiftSettled();
       if (currentStep() && currentStep().id === 'welcome') {
@@ -2996,7 +3103,7 @@
       var dir = Number(nudge.getAttribute('data-quote-dir')) || 0;
       if (key === 'hours') {
         var hours = (Math.round((parseFloat(state.durationHours) || 1) * 2) / 2) + (dir * 0.5);
-        hours = Math.max(1, Math.min(4, hours));
+        hours = Math.max(1, Math.min(8, hours));
         setHoursExact(hours);
       } else {
         stepGuestRange(dir);

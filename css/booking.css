@@ -2006,6 +2006,13 @@
   transition: font-size 0.65s var(--booking-ease), height 0.65s var(--booking-ease);
 }
 
+.booking-welcome__date-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .booking-welcome__date-value.is-empty {
   color: rgba(255, 255, 255, 0.72);
 }
@@ -2323,6 +2330,10 @@
   filter: none;
   opacity: 1;
   transform: none;
+}
+
+.booking-welcome__bar.is-between .booking-welcome__bar-stop {
+  color: rgba(255, 255, 255, 0.28);
 }
 
 .booking-welcome__bar--guests.is-scrubbing .booking-welcome__bar-stop {
@@ -3530,6 +3541,15 @@ body.is-inquire-celebrating .booking-step.is-active {
     text-align: left;
   }
 
+  /* Keep “Tell us about” on the first line so the heading stays two lines. */
+  .booking-welcome .booking-question {
+    width: calc(90vw - 24px);
+    margin-left: 10vw;
+    margin-right: auto;
+    font-size: min(var(--booking-welcome-size), calc((90vw - 24px) / 4.9));
+    line-height: 0.83;
+  }
+
   .booking-welcome__field,
   .booking-welcome__q,
   .booking-welcome__field-label,
@@ -3568,11 +3588,12 @@ body.is-inquire-celebrating .booking-step.is-active {
 
   .booking-welcome__contact-row {
     --contact-gap: 0.4rem;
-    --contact-phone-share: 0.44;
-    grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
-    width: calc(90vw - 4px);
+    --contact-phone-share: 0.455;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    /* Equal space on the left and right edges of the screen. */
+    width: calc(100vw - 44px);
     max-width: none;
-    margin-left: 0;
+    margin-left: calc((100% - (100vw - 44px)) / 2);
   }
 
   .booking-welcome__contact-box .booking-welcome__field-input {
@@ -3598,6 +3619,10 @@ body.is-inquire-celebrating .booking-step.is-active {
   }
 
   .booking-welcome__contact-box--phone .booking-welcome__field-input {
+    letter-spacing: -0.06em;
+  }
+
+  .booking-welcome__contact-box--email .booking-welcome__field-input {
     letter-spacing: -0.06em;
   }
 

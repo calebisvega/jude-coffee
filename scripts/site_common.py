@@ -5,12 +5,17 @@ from __future__ import annotations
 
 import html
 
-CACHE = "20261104scroll2"
+CACHE = "20261231keep1"
 
 
 def lined(text: str) -> str:
-    """Escape title copy but keep intentional line breaks for two-line rhythm."""
-    return "<br>".join(html.escape(part, quote=False) for part in text.split("\n"))
+    """Escape title copy but keep intentional line breaks for two-line rhythm.
+
+    A trailing space after each <br> lets mobile CSS hide the break without
+    gluing words together (Share<br> the day → Share the day).
+    """
+    parts = [html.escape(part, quote=False) for part in text.split("\n")]
+    return "<br> ".join(parts)
 
 
 # Shared FAQ set — keep identical wording everywhere FAQs appear.
