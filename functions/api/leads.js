@@ -12,8 +12,10 @@ const TEST_EMAILS = new Set(['info@judecoffee.com']);
 /**
  * Event type identifiers set up in Cortado (Catalog & Pricing > Event Types).
  * Cortado can drop a lead whose event type is not on its list, so anything
- * else, including the Solo / Duo setup, goes in the notes instead.
+ * else, including the Solo / Duo setup, is sent as Signature and kept in the
+ * notes. Keep Signature on that list in Cortado.
  */
+const DEFAULT_EVENT_TYPE = 'Signature';
 const CORTADO_EVENT_TYPES = [
   'Corporate',
   'Wedding',
@@ -21,7 +23,8 @@ const CORTADO_EVENT_TYPES = [
   'NonProfit',
   'Party',
   'Retail',
-  'Other'
+  'Other',
+  DEFAULT_EVENT_TYPE
 ];
 
 function json(status, body) {
@@ -176,8 +179,7 @@ function buildPayload(body) {
   const hours = asNumber(body.event_duration_hours || body.duration_hours || body.hours);
   if (hours != null && hours >= 0) payload.event_duration_hours = hours;
 
-  const eventType = matchEventType(body.event_type);
-  if (eventType) payload.event_type = eventType;
+  payload.event_type = matchEventType(body.event_type) || DEFAULT_EVENT_TYPE;
 
   const location = trim(
     body.event_location ||

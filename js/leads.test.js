@@ -34,17 +34,17 @@ async function sentToCortado(body) {
 }
 
 ['Solo', 'Duo', 'Signature', 'custom'].forEach(function (setup) {
-  test(setup + ' is a setup, so it goes in the notes and not the event type', async function () {
+  test(setup + ' setup is sent as Signature and kept in the notes', async function () {
     var sent = await sentToCortado({ event_type: setup, tier: setup.toLowerCase(), tier_label: setup });
-    assert.equal('event_type' in sent, false);
+    assert.equal(sent.event_type, 'Signature');
     assert.match(sent.additional_info, new RegExp('^Setup: ' + setup + '$', 'm'));
     assert.doesNotMatch(sent.additional_info, /Event type:/);
   });
 });
 
-test('a tier alone never becomes the event type', async function () {
+test('a tier alone is sent as Signature', async function () {
   var sent = await sentToCortado({ tier: 'duo' });
-  assert.equal('event_type' in sent, false);
+  assert.equal(sent.event_type, 'Signature');
   assert.match(sent.additional_info, /Setup: duo/);
 });
 
@@ -53,8 +53,12 @@ test('a real event type is sent using the Cortado identifier', async function ()
   assert.equal((await sentToCortado({ event_type: 'NonProfit' })).event_type, 'NonProfit');
 });
 
+test('a message with no event type is sent as Signature', async function () {
+  assert.equal((await sentToCortado({ message: 'Hello' })).event_type, 'Signature');
+});
+
 test('an unknown event type is kept in the notes', async function () {
   var sent = await sentToCortado({ event_type: 'Golf tournament' });
-  assert.equal('event_type' in sent, false);
+  assert.equal(sent.event_type, 'Signature');
   assert.match(sent.additional_info, /Event type: Golf tournament/);
 });
