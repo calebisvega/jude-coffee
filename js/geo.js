@@ -3,8 +3,32 @@
 
   var services = document.querySelector('.geo-services');
   if (services) {
-    if (!('IntersectionObserver' in window)) {
+    var serviceItems = Array.prototype.slice.call(
+      services.querySelectorAll('.geo-service')
+    );
+    var reduceServiceMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var isMobileServices =
+      window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+
+    function revealService(item, index) {
+      if (!item || item.classList.contains('is-revealed')) return;
+      item.style.setProperty('--geo-service-i', String(index));
+      item.classList.add('is-revealed');
+    }
+
+    function setServiceActive(item) {
+      if (!item || !isMobileServices) return;
+      serviceItems.forEach(function (other) {
+        other.classList.toggle('is-active', other === item);
+      });
+    }
+
+    if (!('IntersectionObserver' in window) || reduceServiceMotion) {
       services.classList.add('is-inview');
+      serviceItems.forEach(function (item, i) {
+        revealService(item, i);
+      });
     } else {
       var observer = new IntersectionObserver(
         function (entries) {
@@ -17,6 +41,31 @@
         { rootMargin: '0px 0px -12% 0px', threshold: 0.15 }
       );
       observer.observe(services);
+
+      if (isMobileServices && serviceItems.length) {
+        var serviceObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              var item = entry.target;
+              var index = serviceItems.indexOf(item);
+              revealService(item, index);
+              setServiceActive(item);
+              serviceObserver.unobserve(item);
+            });
+          },
+          { rootMargin: '0px 0px -22% 0px', threshold: 0.45 }
+        );
+
+        serviceItems.forEach(function (item, i) {
+          item.style.setProperty('--geo-service-i', String(i));
+          serviceObserver.observe(item);
+        });
+      } else {
+        serviceItems.forEach(function (item, i) {
+          revealService(item, i);
+        });
+      }
     }
   }
 
