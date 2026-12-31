@@ -9,6 +9,21 @@ const CORTADO_LEADS_URL = 'https://api.cortado.pro/api/v1/ext/leads';
 /** Site-owned addresses used to dry-run the booking UI without creating leads. */
 const TEST_EMAILS = new Set(['info@judecoffee.com']);
 
+/**
+ * Event type identifiers set up in Cortado (Catalog & Pricing > Event Types).
+ * Cortado can drop a lead whose event type is not on its list, so anything
+ * else, including the Solo / Duo setup, goes in the notes instead.
+ */
+const CORTADO_EVENT_TYPES = [
+  'Corporate',
+  'Wedding',
+  'Conference',
+  'NonProfit',
+  'Party',
+  'Retail',
+  'Other'
+];
+
 function json(status, body) {
   return new Response(JSON.stringify(body), {
     status,
@@ -79,12 +94,21 @@ function normalizeEventTime(value) {
   return '';
 }
 
+function matchEventType(value) {
+  const wanted = trim(value, 100).toLowerCase();
+  return CORTADO_EVENT_TYPES.find((type) => type.toLowerCase() === wanted) || '';
+}
+
 function buildAdditionalInfo(body) {
   const bits = [];
   const source = trim(body.quote_source || body.source, 80);
   if (source) bits.push('Source: ' + source);
   const tier = trim(body.tier_label || body.tier, 100);
   if (tier) bits.push('Setup: ' + tier);
+  const eventType = trim(body.event_type, 100);
+  if (eventType && eventType !== tier && !matchEventType(eventType)) {
+    bits.push('Event type: ' + eventType);
+  }
   const hours = trim(body.duration_hours || body.event_duration_hours, 20);
   if (hours) bits.push('Hours: ' + hours);
   const guests = trim(body.guest_count || body.event_guest_count, 20);
@@ -152,7 +176,7 @@ function buildPayload(body) {
   const hours = asNumber(body.event_duration_hours || body.duration_hours || body.hours);
   if (hours != null && hours >= 0) payload.event_duration_hours = hours;
 
-  const eventType = trim(body.event_type || body.tier_label || body.tier, 100);
+  const eventType = matchEventType(body.event_type);
   if (eventType) payload.event_type = eventType;
 
   const location = trim(
