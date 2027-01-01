@@ -2763,25 +2763,10 @@ body:not(.page-home) .section--story:first-of-type .story-editorial__copy {
 }
 
 
-html.page-home.is-home-locked,
-body.page-home.is-home-locked {
-  height: 100%;
-  overflow: hidden;
-}
-
-body.page-home.is-home-locked {
-  height: 100dvh;
-  max-height: 100dvh;
-}
-
 body.page-home.is-home-locked .section--story,
 body.page-home.is-home-locked .section--home-services,
 body.page-home.is-home-locked .home-snap-page--close {
   display: none !important;
-}
-
-body.page-home.is-home-locked .site-footer {
-  display: none;
 }
 
 /* Locked home = Jude top, cart + nav mid, footer bottom */
@@ -2802,8 +2787,8 @@ body.page-home.is-home-locked h1.hero-tagline--corners {
 
 body.page-home.is-home-locked .hero--minimal {
   min-height: 100dvh;
-  height: 100dvh;
-  max-height: 100dvh;
+  height: auto;
+  max-height: none;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -4303,6 +4288,11 @@ html:has(.page-services) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: minmax(12rem, 28vw);
   }
+
+  /* Nine tiles in two columns: the last one fills its row */
+  .services-tile:last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 560px) {
@@ -4332,13 +4322,20 @@ html:has(.page-services) {
   height: 100%;
   object-fit: cover;
   object-position: center 42%;
-  transform: scale(1.02);
+  transform: scale(calc(1.02 * var(--services-tile-crop, 1)));
   transition: transform 0.7s var(--ease);
+}
+
+/* These photos are film scans with a black and white border: crop it out. */
+#holiday-parties,
+#brand-activations,
+#brand-pop-ups {
+  --services-tile-crop: 1.12;
 }
 
 .services-tile:hover .services-tile__photo,
 .services-tile:focus-visible .services-tile__photo {
-  transform: scale(var(--services-tile-hover-scale));
+  transform: scale(calc(var(--services-tile-hover-scale) * var(--services-tile-crop, 1)));
 }
 
 .services-tile::after {
@@ -4399,6 +4396,10 @@ html:has(.page-services) {
   object-position: center 52%;
 }
 
+#conference-coffee-catering .services-tile__photo {
+  object-position: center 58%;
+}
+
 .page-services #main > .site-footer {
   display: none;
 }
@@ -4420,13 +4421,13 @@ html:has(.page-services) {
 
 @media (prefers-reduced-motion: reduce) {
   .services-tile__photo {
-    transform: none;
+    transform: scale(var(--services-tile-crop, 1));
     transition: none;
   }
 
   .services-tile:hover .services-tile__photo,
   .services-tile:focus-visible .services-tile__photo {
-    transform: none;
+    transform: scale(var(--services-tile-crop, 1));
   }
 }
 
@@ -7093,7 +7094,7 @@ html:has(.page-services) {
 .reviews__track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(16.5rem, 85%);
+  grid-auto-columns: minmax(min(16.5rem, 100%), 85%);
   gap: 1rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
