@@ -45,14 +45,14 @@ HUBS = [
         "lead": "Specialty espresso for weddings, offices, and parties across Polk County.",
         "services_lead": "Corporate meetings, conferences, brand activations, weddings, private parties, and holiday gatherings in Lakeland.",
         "local_title": "Serving Lakeland &amp; Polk County",
-        "local_lead": "Lakeland is home — Jude brings the cart to downtown venues, lakeside celebrations, offices, and gatherings across Polk County.",
+        "local_lead": "We’re based in Lakeland and serve downtown venues, lakeside weddings, offices, and parties across Polk County.",
         "areas": [
             "Downtown Lakeland", "Lake Mirror", "South Lakeland", "North Lakeland",
             "Winter Haven", "Bartow", "Auburndale", "Plant City", "Polk City",
             "Lake Wales", "Haines City", "Mulberry",
         ],
         "greater": "Winter Haven, Bartow, Auburndale, Lake Wales, Haines City, Mulberry, Polk City, Highland City",
-        "deep_wedding": "Cocktail hour or reception — barns, lakeside celebrations, and downtown venues across Polk County.",
+        "deep_wedding": "Cocktail hour or reception at barns, lakeside celebrations, and downtown venues across Polk County.",
         "deep_corporate": "Office mornings, conferences, and client events across Lakeland and Winter Haven.",
         "deep_private": "Birthdays, anniversaries, and holiday parties throughout Polk County.",
         "faq_serve": "Yes. Jude is based in Lakeland and provides mobile espresso cart catering across Polk County and Central Florida.",
@@ -67,7 +67,7 @@ HUBS = [
         "lead": "Specialty espresso for weddings, offices, and parties across Tampa Bay.",
         "services_lead": "Corporate meetings, conferences, brand activations, weddings, private parties, and holiday gatherings in Tampa.",
         "local_title": "Serving Tampa &amp; Tampa Bay",
-        "local_lead": "A specialty mobile coffee cart for venues, offices, and celebrations across Tampa Bay — from waterfront weddings to downtown brand moments.",
+        "local_lead": "We bring our coffee cart to venues, offices, and parties across Tampa Bay, from waterfront weddings to brand events downtown.",
         "areas": [
             "Hyde Park", "South Tampa", "Ybor City", "Downtown Tampa", "Channelside",
             "Westshore", "Seminole Heights", "Davis Islands", "St. Petersburg",
@@ -133,7 +133,7 @@ HUBS = [
         "lead": "Specialty espresso for weddings, offices, and parties across Bradenton and Manatee County.",
         "services_lead": "Corporate gatherings, waterfront weddings, brand activations, and private parties in Bradenton.",
         "local_title": "Serving Bradenton &amp; Manatee",
-        "local_lead": "Jude travels from Lakeland to Bradenton for specialty coffee cart catering — downtown venues, waterfront celebrations, and Gulf-coast offices.",
+        "local_lead": "Jude travels from Lakeland to Bradenton for specialty coffee cart catering at downtown venues, waterfront celebrations, and Gulf-coast offices.",
         "areas": [
             "Downtown Bradenton", "West Bradenton", "Lakewood Ranch", "Ellenton",
             "Palmetto", "Anna Maria Island", "Holmes Beach", "University Park",
@@ -197,7 +197,7 @@ HUBS = [
         "region_short": "Polk County",
         "priority": "0.85",
         "lead": "Specialty espresso for weddings, offices, and parties in Bartow and south Polk.",
-        "services_lead": "Courthouse-district gatherings, ranch weddings, corporate mornings, and private parties in Bartow.",
+        "services_lead": "Weddings, corporate events, and private parties in downtown Bartow and nearby.",
         "local_title": "Serving Bartow &amp; south Polk",
         "local_lead": "Jude brings specialty coffee cart catering to Bartow venues, offices, and celebrations across south Polk County.",
         "areas": [
@@ -263,7 +263,7 @@ HUBS = [
         "region_short": "Lake County",
         "priority": "0.85",
         "lead": "Specialty espresso for weddings, offices, and parties across Clermont and south Lake County.",
-        "services_lead": "Hill-country weddings, corporate mornings, and private parties in Clermont.",
+        "services_lead": "Weddings, corporate events, and private parties in Clermont.",
         "local_title": "Serving Clermont &amp; Lake County",
         "local_lead": "Jude travels from Lakeland to Clermont for specialty coffee cart catering across south Lake County venues and offices.",
         "areas": [
@@ -329,7 +329,7 @@ HUBS = [
         "region_short": "Hillsborough County",
         "priority": "0.85",
         "lead": "Specialty espresso for weddings, offices, and parties across Brandon and east Tampa Bay.",
-        "services_lead": "Suburban weddings, office mornings, brand days, and private parties in Brandon.",
+        "services_lead": "Weddings, office mornings, brand events, and private parties in Brandon.",
         "local_title": "Serving Brandon &amp; nearby",
         "local_lead": "Jude brings specialty coffee cart catering to Brandon venues, offices, and celebrations across east Hillsborough.",
         "areas": [
@@ -443,7 +443,7 @@ def page(c: dict, photo_i: int) -> str:
     if services_img == hero:
         services_img = BODY_PHOTOS[(photo_i + 3) % len(BODY_PHOTOS)]
     desc = (
-        f"Coffee cart catering in {name} — mobile espresso for weddings, corporate events, "
+        f"Coffee cart catering in {name}. Mobile espresso for weddings, corporate events, "
         f"and private parties across {c['region']}. Get a quote from Jude."
     )
     title = f"Coffee Cart {name} FL | Mobile Espresso Catering | Jude"
@@ -565,14 +565,14 @@ def page(c: dict, photo_i: int) -> str:
     faq_html = faq_details_html(faq_pairs)
 
     services = [
-        ("Corporate Events", "Meetings, appreciation mornings, and client days that feel considered — not cafeteria."),
-        ("Conferences", "A cart that draws people in and keeps the day moving with real espresso."),
-        ("Brand Activations", "Drinks and cups that match the campaign, served with calm confidence."),
-        ("Brand Pop-Ups", "Launches, sampling days, and takeovers with a bar guests actually linger at."),
-        ("Office Coffee", "A one-day treat or a recurring rhythm that makes the office feel human again."),
-        ("Weddings", "Cocktail hour, dessert, or late night — a coffee bar that cares for your guests."),
-        ("Private Parties", "Birthdays, showers, and gatherings where hospitality is the gift."),
-        ("Holiday Parties", "Seasonal pours for company parties that deserve better than a carafe."),
+        ("Corporate Events", "Espresso made to order for meetings, appreciation days, and client visits."),
+        ("Conferences", "Coffee at your booth, at registration, or between sessions."),
+        ("Brand Activations", "A custom menu, drink names, and stamps that match your brand."),
+        ("Brand Pop-Ups", "Coffee for store openings, launches, and sampling days."),
+        ("Office Coffee", "Book us for one morning, or ask about monthly visits."),
+        ("Weddings", "Cocktail hour, dessert, or late night. You pick when, and we’ll take care of your guests."),
+        ("Private Parties", "Birthdays, showers, and anniversaries, at home or at a venue."),
+        ("Holiday Parties", "Seasonal drinks for your company or family holiday party."),
     ]
     services_html = "\n".join(
         f'''          <div class="geo-service">
@@ -583,35 +583,35 @@ def page(c: dict, photo_i: int) -> str:
     )
 
     includes = [
-        "Quiet setup and a clean pack-out",
+        "Setup and cleanup",
         "Professional espresso machine, grinder, and bar kit",
-        "Drinks pulled to order — not sitting in a pot",
-        "House syrups and oat milk, ready for the menu",
-        "Cups, lids, and everything guests need in hand",
-        "Jude baristas who host as carefully as they pour",
+        "Every drink made to order",
+        "House-made syrups, plus whole and oat milk",
+        "Cups and lids",
+        "Baristas who are good with people",
     ]
     includes_html = "\n".join(f"          <li>{esc(x)}</li>" for x in includes)
 
     book_steps = [
         (
             "01",
-            "Share\nthe day",
-            "Send the date, place, guest count, and what you’re celebrating. We’ll check the calendar and reply with care — not a ticket number.",
+            "Tell us\nabout it",
+            "Send the date, place, guest count, and what you’re celebrating. One of us will check the calendar and write you back.",
         ),
         (
             "02",
-            "We shape\nthe pour",
-            "Menu, pacing, and staffing sized to your people and the tone of the room. You get a clear plan; we carry the details.",
+            "We send\na quote",
+            "You’ll get a menu, a staffing plan, and a price based on your guest count and how long you need us.",
         ),
         (
             "03",
-            "Lock the\nlogistics",
-            "Load-in, power, weather coverage, and where the cart lives. We coordinate with your venue or planner so nothing is left fuzzy.",
+            "Sort out\nthe details",
+            "We’ll go over load-in, power, and where the cart goes with you, your venue, or your planner. If it’s outside, we’ll plan for weather too.",
         ),
         (
             "04",
-            "We host\nthe moment",
-            "Jude arrives early, dials in, serves with warmth, and packs out clean — so you stay present with your guests.",
+            "We show up\nand serve",
+            "We get there early, set up, make the coffee, and clean up after ourselves. You get to enjoy your event.",
         ),
     ]
     book_steps_html = "\n".join(
@@ -622,8 +622,6 @@ def page(c: dict, photo_i: int) -> str:
           </li>'''
         for num, title, copy in book_steps
     )
-
-    article = "an" if name[:1].lower() in "aeiou" else "a"
 
     schema_json = json.dumps(schema, indent=2, ensure_ascii=False)
 
@@ -701,7 +699,7 @@ def page(c: dict, photo_i: int) -> str:
     <section class="geo-services" aria-labelledby="geo-services-title">
       <div class="geo-services__intro">
         <div class="geo-services__intro-copy">
-          <h2 id="geo-services-title" class="geo-services__title">Genuine hospitality that<br> travels well, from weddings to offices</h2>
+          <h2 id="geo-services-title" class="geo-services__title">Coffee and hospitality<br> for weddings, offices, and parties</h2>
           <p class="geo-services__lead">{esc(c["services_lead"])}</p>
         </div>
         <a class="btn geo-btn geo-btn--ghost" href="/contact">Get a quote</a>
@@ -726,7 +724,7 @@ def page(c: dict, photo_i: int) -> str:
 
     <section class="geo-book" aria-labelledby="geo-book-title">
       <div class="geo-book__inner">
-        <h2 id="geo-book-title" class="geo-book__title">How to book {article} {esc(name)} coffee cart in four easy steps</h2>
+        <h2 id="geo-book-title" class="geo-book__title">How to book a coffee cart in {esc(name)}</h2>
         <ol class="geo-book__list">
 {book_steps_html}
         </ol>
@@ -746,12 +744,12 @@ def page(c: dict, photo_i: int) -> str:
             decoding="async"
           >
         </figure>
-        <h2 id="geo-include-title" class="geo-include__title">What arrives with Jude</h2>
-        <p class="geo-include__lead">A complete specialty coffee experience for your {esc(name)} gathering — polished gear, practiced hands, and hospitality that feels like a gift to the room.</p>
+        <h2 id="geo-include-title" class="geo-include__title">What’s included</h2>
+        <p class="geo-include__lead">We bring the cart, the gear, and the people to run it at your {esc(name)} event.</p>
         <ul class="geo-include__list">
 {includes_html}
         </ul>
-        <p class="geo-include__note">Peek the <a href="/menu">event menu</a> or browse everything we pour on <a href="/services">services</a>.</p>
+        <p class="geo-include__note">See the <a href="/menu">menu</a> or all of our <a href="/services">services</a>.</p>
       </div>
     </section>
 
@@ -759,7 +757,7 @@ def page(c: dict, photo_i: int) -> str:
       <div class="geo-local__inner">
         <h2 id="geo-local-title" class="geo-local__title">{c["local_title"]}</h2>
         <div class="geo-places" data-geo-flip aria-live="polite" aria-atomic="true">
-          <p class="geo-places__cue">Now pouring in</p>
+          <p class="geo-places__cue">Areas we cover</p>
           <div class="geo-places__stage">
 {places_html(c["areas"])}
           </div>
@@ -859,8 +857,8 @@ def page(c: dict, photo_i: int) -> str:
         <div class="geo-close__shade"></div>
       </div>
       <div class="geo-close__inner">
-        <h2 id="geo-close-title" class="geo-close__title">Ready for beautiful coffee in {esc(name)}?</h2>
-        <p class="geo-close__lead">Tell us the date, venue, and guest count — we’ll send a thoughtful quote and make booking feel easy from the first note.</p>
+        <h2 id="geo-close-title" class="geo-close__title">Want Jude at your {esc(name)} event?</h2>
+        <p class="geo-close__lead">Tell us the date, venue, and guest count, and we’ll send you a custom quote in 1–2 business days.</p>
         <div class="geo-close__actions">
           <a class="btn" href="/contact">Get a quote</a>
         </div>
