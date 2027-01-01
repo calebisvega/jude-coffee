@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import html
 
-CACHE = "20261231keep1"
+CACHE = "20270101type1"
 
 
 def lined(text: str) -> str:

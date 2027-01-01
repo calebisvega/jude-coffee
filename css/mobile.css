@@ -1575,32 +1575,32 @@
     font-size: clamp(0.95rem, 3.8vw, 1.05rem);
   }
 
-  /* Service pages — stronger, more engaging subheads on mobile */
+  /* Service pages — compact type scale on mobile */
   .page-svc .svc-why__title,
   .page-svc .svc-types__title,
   .page-svc .svc-steps__heading,
   .page-svc .svc-block__title {
-    font-size: clamp(1.85rem, 7.6vw, 2.35rem);
+    font-size: clamp(1.35rem, 5.8vw, 1.85rem);
     font-weight: 600;
-    line-height: 1.12;
+    line-height: 1.15;
     letter-spacing: -0.015em;
-    margin-bottom: 1.35rem;
+    margin-bottom: 1rem;
     max-width: none;
   }
 
   .page-svc .svc-steps__heading {
-    margin-bottom: clamp(1.75rem, 6vw, 2.35rem);
+    margin-bottom: clamp(1.35rem, 5vw, 2rem);
   }
 
   .page-svc .svc-why__item-title {
     font-family: var(--font-tagline);
-    font-size: clamp(1.35rem, 5.8vw, 1.65rem);
+    font-size: clamp(1.05rem, 4.4vw, 1.3rem);
     font-weight: 600;
     letter-spacing: -0.01em;
     text-transform: none;
     line-height: 1.15;
     color: var(--charcoal);
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.4rem;
   }
 
   .page-svc .svc-why__item {
@@ -1613,10 +1613,19 @@
   }
 
   .page-svc .svc-steps__title {
-    font-size: clamp(1.3rem, 5.5vw, 1.55rem);
+    font-size: clamp(1.05rem, 4.4vw, 1.3rem);
     font-weight: 600;
     letter-spacing: -0.01em;
     text-transform: none;
+  }
+
+  .page-svc .svc-why__item p,
+  .page-svc .svc-block__text,
+  .page-svc .svc-types__list li,
+  .page-svc .svc-steps__copy p,
+  .page-svc .svc-close__lead {
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
 
   .page-svc .svc-steps__num {
@@ -1676,6 +1685,12 @@
     max-width: 16ch;
   }
 
+  .page-svc .svc-close__title {
+    font-size: clamp(1.35rem, 5.8vw, 1.85rem);
+    letter-spacing: -0.015em;
+    max-width: 22ch;
+  }
+
   .page-geo .geo-faq__inner,
   .page-svc .geo-faq__inner {
     max-width: 100%;
@@ -1690,6 +1705,10 @@
   .page-geo .geo-faq__q-text,
   .page-svc .geo-faq__q-text {
     font-size: clamp(1rem, 4.2vw, 1.125rem);
+  }
+
+  .page-svc .geo-faq__q-text {
+    font-size: 0.9375rem;
   }
 
   .page-svc .svc-steps__layout {
