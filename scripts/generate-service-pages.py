@@ -580,9 +580,9 @@ def page(c: dict) -> str:
   <script type="application/ld+json">
 {json.dumps(schema, indent=2, ensure_ascii=False)}
   </script>
-  <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
-  <link rel="icon" href="/images/icon-mug-48.png" type="image/png" sizes="48x48">
-  <link rel="apple-touch-icon" href="/images/icon-mug-180.png">
+  <link rel="icon" href="/images/favicon.png?v=20261221green1" type="image/png" sizes="32x32">
+  <link rel="icon" href="/images/icon-mug-48.png?v=20261221green1" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/images/icon-mug-180.png?v=20261221green1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600&family=Inter:wght@200;400;500;600;700;800&display=swap" rel="stylesheet">
