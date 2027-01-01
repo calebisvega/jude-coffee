@@ -3078,7 +3078,7 @@ body.is-inquire-celebrating .booking-step.is-active {
     left: 50%;
     width: 180px;
     max-width: none;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, calc(-50% - var(--welcome-scroll, 0px)));
     margin: 0;
   }
 
@@ -3531,6 +3531,12 @@ body.is-inquire-celebrating .booking-step.is-active {
     padding-right: env(safe-area-inset-right, 0px);
     overflow: visible;
     transform: translateY(calc(-1 * var(--keyboard-lift, 0px)));
+    transition: transform 0.55s var(--booking-ease);
+  }
+
+  /* The logo rises with the form, so the heading never slides behind it. */
+  .booking-welcome__logo {
+    transform: translate(-50%, calc(-50% - var(--keyboard-lift, 0px)));
     transition: transform 0.55s var(--booking-ease);
   }
 

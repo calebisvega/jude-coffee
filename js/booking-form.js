@@ -24,20 +24,37 @@
   }
 
   function welcomeCalendarPanel() {
-    return document.querySelector('.booking-welcome__date-drop.is-open .booking-welcome__date-panel');
+    return document.querySelector('[data-welcome-q="date"][data-state="active"] .booking-welcome__date-drop.is-open .booking-welcome__date-panel');
+  }
+
+  /* What has to stay on screen: the open calendar, the field being typed in,
+     or else the current question (the finish button once all are answered). */
+  function welcomeLiftTarget() {
+    var active = document.activeElement;
+    var typing = welcomeFieldOpen() && /^(INPUT|TEXTAREA)$/.test(active.tagName) && !active.closest('[inert]');
+    return welcomeCalendarPanel() ||
+      (typing && (active.closest('.booking-welcome__field') || active)) ||
+      document.querySelector('.booking-step__inner--welcome [data-welcome-q][data-state="active"]') ||
+      document.querySelector('.booking-step__inner--welcome .booking-welcome__finish.is-open');
+  }
+
+  /* The lift showing right now, which trails the set value while it animates. */
+  function welcomeShownLift(target) {
+    var inner = target.closest('.booking-step__inner--welcome');
+    var transform = inner && window.getComputedStyle(inner).transform;
+    return transform && transform !== 'none' ? -new DOMMatrixReadOnly(transform).m42 : 0;
   }
 
   function applyWelcomeLift() {
     var root = document.documentElement;
     var panel = welcomeCalendarPanel();
-    var fieldOpen = welcomeFieldOpen();
-    if (window.innerWidth > 820 || (!panel && !fieldOpen)) {
+    var target = welcomeLiftTarget();
+    if (window.innerWidth > 820 || !target) {
       root.style.setProperty('--keyboard-lift', '0px');
       return;
     }
     var box = welcomeViewportBox();
-    var current = parseFloat(root.style.getPropertyValue('--keyboard-lift')) || 0;
-    var target = panel || document.activeElement.closest('.booking-welcome__field') || document.activeElement;
+    var current = welcomeShownLift(target);
     var rect = target.getBoundingClientRect();
     var height = Math.max(rect.height, target.offsetHeight || 0);
     var footer = document.querySelector('.booking-welcome__footer');
@@ -79,7 +96,7 @@
     }
     if (!welcomeFieldOpen() && !welcomeCalendarPanel()) {
       lockWelcomeScreen();
-      document.documentElement.style.setProperty('--keyboard-lift', '0px');
+      queueWelcomeLift();
     }
   }
 
@@ -90,17 +107,23 @@
     lockWelcomeScreen();
   });
   document.addEventListener('focusin', function (event) {
-    if (event.target.closest && event.target.closest('.booking-step__inner--welcome')) queueWelcomeLift();
+    if (event.target.closest && event.target.closest('.booking-step__inner--welcome')) queueWelcomeLiftSettled();
   });
   document.addEventListener('focusout', function (event) {
     if (!(event.target.closest && event.target.closest('.booking-step__inner--welcome'))) return;
     window.setTimeout(function () {
-      if (!welcomeFieldOpen() && !welcomeCalendarPanel()) document.documentElement.style.setProperty('--keyboard-lift', '0px');
+      if (!welcomeFieldOpen() && !welcomeCalendarPanel()) queueWelcomeLiftSettled();
     }, 40);
   });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', onWelcomeViewport);
   }
+  /* On short computer windows the form scrolls; the logo scrolls with it. */
+  document.addEventListener('scroll', function (event) {
+    var inner = event.target;
+    if (!inner.classList || !inner.classList.contains('booking-step__inner--welcome')) return;
+    document.documentElement.style.setProperty('--welcome-scroll', inner.scrollTop + 'px');
+  }, true);
 
   var CAPACITY_NOTE = 'For this many guests in this window, we\'d usually recommend more time or an extra staff member — we\'ll follow up with the right setup before confirming.';
 
@@ -2013,6 +2036,7 @@
     if (!node || node.getAttribute('data-step') !== 'welcome') return;
     syncWelcomeReveal(node);
     syncWelcomeNextButtons(node);
+    queueWelcomeLiftSettled();
     var arrow = node.querySelector('.booking-welcome__estimate');
     if (!arrow) return;
     var ready = welcomeReady();
