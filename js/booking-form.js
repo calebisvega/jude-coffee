@@ -683,7 +683,7 @@
                 '</div>' +
                 '<div class="booking-sheet__optional-row">' +
                   '<div class="booking-sheet__meet">' +
-                    '<h3 class="booking-sheet__addons-title booking-sheet__field-label">Interested in a meet?</h3>' +
+                    '<h3 class="booking-sheet__addons-title booking-sheet__field-label">Want to hop on a call?</h3>' +
                     '<div class="booking-sheet__meet-stack" role="group" aria-label="Meet details">' +
                       '<input id="booking-follow-name" class="booking-sheet__meet-input" type="text" autocomplete="name" aria-label="Name" placeholder="Name" value="' + escapeHtml(state.contactName) + '">' +
                       '<input id="booking-follow-phone" class="booking-sheet__meet-input" type="tel" autocomplete="tel" inputmode="tel" aria-label="Phone" placeholder="Phone" value="' + escapeHtml(state.contactPhone) + '">' +

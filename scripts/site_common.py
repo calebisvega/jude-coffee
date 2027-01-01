@@ -21,18 +21,18 @@ def lined(text: str) -> str:
 # Shared FAQ set — keep identical wording everywhere FAQs appear.
 CORE_FAQS = [
     (
-        "What kind of service can the coffee cart provide?",
+        "What do you serve?",
         (
-            "The cart is built around traditional coffee service with housemade syrups, "
-            "farm-fresh whole milk, and oat and macadamia milk alternatives. "
-            "Final setup is confirmed for each event."
+            "Espresso drinks, drip, pour-over, cold brew, and specialty drinks with syrups we make in-house. "
+            "We carry whole and oat milk, and can bring other alternative milks for an extra charge. "
+            "We’ll confirm the menu with you before the event."
         ),
     ),
     (
-        "Can the service be tailored to the event?",
+        "Can you customize it for our event?",
         (
-            "Yes. We shape the coffee service around your wedding, office, or brand event "
-            "so it fits the room, the pace, and the guest count."
+            "Yes. We plan the menu, timing, and setup around your guest count. "
+            "We can also do a custom menu, a custom stamp, or a signature drink."
         ),
     ),
     (
@@ -51,8 +51,8 @@ def quote_faq(place: str | None = None) -> tuple[str, str]:
     else:
         question = "How do I get a quote for a coffee cart event?"
     answer = (
-        "Use the catering inquiry form with your event date, location, guest count, "
-        "service window, and event type. We’ll reply with availability and a quote."
+        "Fill out our quote form with your date, location, guest count, and how long "
+        "you’d like us to serve. We’ll reply with availability and a quote."
     )
     return (question, answer)
 
@@ -218,10 +218,9 @@ def stars_html() -> str:
 
 def reviews_section(
     *,
-    title: str = "Kind words from the room",
+    title: str = "What people say about Jude",
     lead: str = (
-        "Real notes from weddings, offices, markets, and parties — the kind of "
-        "hospitality people remember after the last cup."
+        "Google reviews from events and pop-ups around Central Florida."
     ),
 ) -> str:
     cards = []
@@ -304,7 +303,7 @@ def mega_footer() -> str:
         <ul class="footer-mega__list footer-mega__list--contact">
           <li><a href="mailto:info@judecoffee.com">info@judecoffee.com</a></li>
           <li><a href="/contact">Get a quote</a></li>
-          <li>Proudly serving Lakeland, Tampa Bay, Orlando &amp; beyond</li>
+          <li>Serving Lakeland, Tampa Bay, Orlando, and Central Florida</li>
         </ul>
       </div>
     </div>
