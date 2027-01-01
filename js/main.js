@@ -10,10 +10,8 @@
   function syncMobilePageLocks() {
     var isMobile = mobileLockMq.matches;
     var isHome = document.body.classList.contains('page-home');
-    // Home keeps its intentional single-viewport mobile shell.
-    // Every other page (menu, services, contact, geo, svc) scrolls normally
-    // like a standard marketing site — locking was collapsing #main to 0px
-    // and leaving only the mega footer visible.
+    // is-home-locked picks the mobile home layout (logo, cart, links on one
+    // screen). The page still scrolls on to the reviews and footer.
     var homeLocked = isMobile && isHome;
 
     document.documentElement.classList.toggle('is-home-locked', homeLocked);
@@ -21,8 +19,6 @@
     document.body.classList.toggle('is-home-locked', homeLocked);
     document.body.classList.toggle('is-page-locked', false);
 
-    document.documentElement.style.overflow = homeLocked ? 'hidden' : '';
-    document.body.style.overflow = homeLocked ? 'hidden' : '';
   }
 
   syncMobilePageLocks();

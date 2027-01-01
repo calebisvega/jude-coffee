@@ -117,8 +117,8 @@
 
   .page-home .hero--minimal {
     min-height: 100dvh;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: auto;
+    max-height: none;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -309,6 +309,23 @@
     order: 3;
     z-index: 2;
     color: var(--sage);
+  }
+
+  /* Smallest phones: keep the email and tagline on one line, inside the page */
+  @media (max-width: 350px) {
+    .page-home .home-mobile-footer__email,
+    .page-home .home-mobile-footer__tagline {
+      font-size: 3vw;
+    }
+  }
+
+  /* Size the logo by screen height too, so the cart, links and footer line
+     fit below it on short phones and tablets without overlapping */
+  .page-home .hero-scroll-logo .logo-img--desktop,
+  body.page-home.is-home-locked .hero-scroll-logo .logo-img--desktop {
+    --home-logo-size: min(115%, max(16rem, calc(100dvh - var(--home-cart-min-height) - 4.75rem)));
+    width: var(--home-logo-size);
+    margin-left: calc((100% - var(--home-logo-size)) / 2);
   }
 
   .page-home .home-mobile-footer__tagline.tagline-underline::after {

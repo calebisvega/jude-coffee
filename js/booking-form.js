@@ -49,7 +49,7 @@
     var root = document.documentElement;
     var panel = welcomeCalendarPanel();
     var target = welcomeLiftTarget();
-    if (window.innerWidth > 820 || !target) {
+    if (window.innerWidth >= 960 || !target) {
       root.style.setProperty('--keyboard-lift', '0px');
       return;
     }
